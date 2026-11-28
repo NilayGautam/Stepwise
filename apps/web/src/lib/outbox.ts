@@ -136,3 +136,69 @@ export function pendingSpots(snapshot: Snapshot) {
   }
   return out;
 }
+
+type ServerState = {
+  values: Record<string, { value: unknown; calculated: boolean; confirmed: boolean }>;
+  doneSteps: string[];
+  spots: Record<string, SpotDecision>;
+};
+
+/**
+ * The page's copy of the server's state, after the server accepted one outbox entry.
+ *
+ * A change sent again after a reload was missing from the state the page loaded with; once it
+ * leaves the outbox, it must still show. Applying it here keeps the page's copy equal to what
+ * the server now has, without fetching the whole lab again.
+ */
+export function withSettled<T extends ServerState>(state: T, entry: OutboxEntry): T {
+  switch (entry.kind) {
+    case "value": {
+      const body = entry.body as { value: unknown; calculated: boolean };
+      const prev = state.values[entry.id];
+      return {
+        ...state,
+        values: {
+          ...state.values,
+          [entry.id]: {
+            value: body.value,
+            calculated: body.calculated,
+            confirmed: prev?.confirmed ?? false,
+          },
+        },
+      };
+    }
+    case "confirm": {
+      const { confirmed } = entry.body as { confirmed: boolean };
+      const prev = state.values[entry.id];
+      return {
+        ...state,
+        values: {
+          ...state.values,
+          [entry.id]: {
+            value: prev?.value ?? null,
+            calculated: prev?.calculated ?? false,
+            confirmed,
+          },
+        },
+      };
+    }
+    case "done": {
+      const { done } = entry.body as { done: boolean };
+      const others = state.doneSteps.filter((id) => id !== entry.id);
+      return { ...state, doneSteps: done ? [...others, entry.id] : others };
+    }
+    case "spot": {
+      const { decision } = entry.body as { decision: SpotDecision | null };
+      const spots = Object.fromEntries(
+        Object.entries(state.spots).filter(([id]) => id !== entry.id),
+      );
+      if (decision) spots[entry.id] = decision;
+      // "I write here" also confirms the field on the server.
+      const confirmed =
+        decision === "input"
+          ? withSettled(state, { ...entry, kind: "confirm", body: { confirmed: true } }).values
+          : state.values;
+      return { ...state, spots, values: confirmed };
+    }
+  }
+}

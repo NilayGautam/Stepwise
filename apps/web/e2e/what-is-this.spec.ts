@@ -93,9 +93,10 @@ test("a student says what unsure spaces are, and the lab follows", async ({ page
     .first()
     .click();
   const field = page.locator("[data-field]").first();
-  await field.getByRole("button", { name: /Change your answer/ }).click();
-  // Choose with the keyboard once the menu is open: a click during its opening animation can
-  // land, close the menu, and leave Playwright retrying on an item that is gone.
+  // Keyboard only: Radix menus select the item under the pointer when it is released, and on a
+  // slow machine the menu can open under the pointer between press and release.
+  await field.getByRole("button", { name: /Change your answer/ }).focus();
+  await page.keyboard.press("Enter");
   const again = page.getByRole("menuitem", { name: "Ask me again" });
   await expect(again).toBeVisible();
   await again.focus();

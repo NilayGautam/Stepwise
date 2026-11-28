@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { Outbox } from "./outbox";
+import { Outbox, withSettled, type OutboxEntry } from "./outbox";
 
 function memoryStorage() {
   const data = new Map<string, string>();
@@ -62,5 +62,40 @@ describe("Outbox", () => {
     box.put("done", "s1", { done: true });
     expect(calls).toBe(1);
     expect(box.entries()).not.toBe(before);
+  });
+});
+
+describe("withSettled", () => {
+  const state: {
+    values: Record<string, { value: unknown; calculated: boolean; confirmed: boolean }>;
+    doneSteps: string[];
+    spots: Record<string, "input" | "image" | "not_input">;
+  } = {
+    values: { a: { value: "old", calculated: false, confirmed: true } },
+    doneSteps: ["s1"],
+    spots: { f1: "image" },
+  };
+  const entry = (kind: OutboxEntry["kind"], id: string, body: unknown): OutboxEntry => ({
+    kind,
+    id,
+    body,
+    version: 1,
+  });
+
+  it("keeps a value the server accepted, and its confirmation", () => {
+    const next = withSettled(state, entry("value", "a", { value: "new", calculated: true }));
+    expect(next.values.a).toEqual({ value: "new", calculated: true, confirmed: true });
+  });
+
+  it("marks and unmarks steps done", () => {
+    expect(withSettled(state, entry("done", "s2", { done: true })).doneSteps).toEqual(["s1", "s2"]);
+    expect(withSettled(state, entry("done", "s1", { done: false })).doneSteps).toEqual([]);
+  });
+
+  it("records and undoes What-is-this answers; I write here also confirms", () => {
+    const written = withSettled(state, entry("spot", "f2", { decision: "input" }));
+    expect(written.spots).toEqual({ f1: "image", f2: "input" });
+    expect(written.values.f2?.confirmed).toBe(true);
+    expect(withSettled(state, entry("spot", "f1", { decision: null })).spots).toEqual({});
   });
 });

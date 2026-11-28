@@ -14,6 +14,7 @@ import {
   pendingDone,
   pendingSpots,
   pendingValues,
+  withSettled,
   type OutboxEntry,
 } from "@/lib/outbox";
 import { applySpotDecisions, openSpots, type SpotDecision } from "@/lib/spots";
@@ -123,6 +124,11 @@ export function useLab(initial: LabState) {
             method: "PUT",
             body: entry.body,
           });
+          // The server has it now; the page's copy of the server state must too, or a change
+          // resent after a reload would vanish from view once it leaves the outbox.
+          qc.setQueryData<LabState>(keys.lab(initial.id), (old) =>
+            old ? withSettled(old, entry) : old,
+          );
           outbox.settle(entry);
           setOffline(false);
           inflight.current--;
