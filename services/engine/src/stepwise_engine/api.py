@@ -60,6 +60,10 @@ async def require_signature(
 # HEAD too: load balancers and wait-on probe health with HEAD.
 @app.api_route("/healthz", methods=["GET", "HEAD"])
 def healthz() -> dict[str, str]:
+    # The end-to-end tests check for the development model before uploading new manuals, so
+    # a test run never spends real model credit by accident. Production says nothing more.
+    if get_settings().dev_fake_model:
+        return {"status": "ok", "model": "dev"}
     return {"status": "ok"}
 
 

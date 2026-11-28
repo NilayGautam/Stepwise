@@ -90,12 +90,22 @@ const setup = spawnSync(
 );
 if (setup.status !== 0) shutdown(1);
 
-run("engine", "uv", ["run", "python", "-m", "stepwise_engine.cli", "serve", "--reload"], python);
+// --ci: no file watching. In CI nothing edits the code, and a reload (the API restarts when
+// Python writes its bytecode cache) can cut off a request in the middle of a test.
+const ci = process.argv.includes("--ci");
+run(
+  "engine",
+  "uv",
+  ["run", "python", "-m", "stepwise_engine.cli", "serve", ...(ci ? [] : ["--reload"])],
+  python,
+);
 // The worker restarts on code changes, like the API (watchfiles ships with uvicorn[standard]).
 run(
   "worker",
   "uv",
-  ["run", "watchfiles", "--filter", "python", "python -m stepwise_engine.cli worker", "src"],
+  ci
+    ? ["run", "python", "-m", "stepwise_engine.cli", "worker"]
+    : ["run", "watchfiles", "--filter", "python", "python -m stepwise_engine.cli worker", "src"],
   python,
 );
 run("web", "pnpm", ["--filter", "@stepwise/web", "dev"], { cwd: root });

@@ -88,7 +88,7 @@ jobs:
       - run: pnpm --filter @stepwise/web exec playwright install --with-deps chromium
       - name: Start the stack
         run: |
-          node scripts/dev.mjs > dev.log 2>&1 &
+          node scripts/dev.mjs --ci > dev.log 2>&1 &
           npx --yes wait-on@8 -t 180000 http://localhost:3100 http://127.0.0.1:8787/healthz
       - run: pnpm --filter @stepwise/web test:e2e
       - if: failure()

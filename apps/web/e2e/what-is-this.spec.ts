@@ -94,7 +94,12 @@ test("a student says what unsure spaces are, and the lab follows", async ({ page
     .click();
   const field = page.locator("[data-field]").first();
   await field.getByRole("button", { name: /Change your answer/ }).click();
-  await page.getByRole("menuitem", { name: "Ask me again" }).click();
+  // Choose with the keyboard once the menu is open: a click during its opening animation can
+  // land, close the menu, and leave Playwright retrying on an item that is gone.
+  const again = page.getByRole("menuitem", { name: "Ask me again" });
+  await expect(again).toBeVisible();
+  await again.focus();
+  await page.keyboard.press("Enter");
   await expect(question).toBeVisible();
   await field
     .locator('input[type="file"]')

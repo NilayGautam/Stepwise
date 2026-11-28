@@ -98,6 +98,9 @@ def _post(client: TestClient, path: str, payload: object, secret: str = SECRET):
 def test_api_rejects_unsigned_and_wrongly_signed(client: TestClient) -> None:
     assert client.get("/healthz").status_code == 200
     assert client.head("/healthz").status_code == 200
+    # Only the development model says so; the e2e tests refuse to upload against a real one.
+    expected = "dev" if get_settings().dev_fake_model else None
+    assert client.get("/healthz").json().get("model") == expected
     assert client.post("/v1/estimate", json={}).status_code == 401
     assert _post(client, "/v1/estimate", {}, secret="wrong" * 10).status_code == 401
 

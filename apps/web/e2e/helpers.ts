@@ -11,6 +11,13 @@ const manuals = path.resolve(import.meta.dirname, "../../../fixtures/manuals");
  * directory or a PDF's %%EOF are ignored by every reader.
  */
 export function uniqueManual(name: string): string {
+  if (process.env.E2E_DEV_MODEL !== "1" && process.env.E2E_ALLOW_PAID_MODEL !== "1") {
+    throw new Error(
+      "This test uploads a new manual, and the engine is running a real model, so it would " +
+        "spend real credit. Run the stack with the development model, or set " +
+        "E2E_ALLOW_PAID_MODEL=1 to allow it.",
+    );
+  }
   // A directory per call: parallel workers must never share (or overwrite) a manual.
   const nonce = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   const dir = path.resolve("test-results/manuals", nonce);

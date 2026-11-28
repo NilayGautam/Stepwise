@@ -51,13 +51,24 @@ test("a wait step runs a timer you can work alongside", async ({ page }, testInf
   await page.screenshot({ path: `${shots}/${project}-wait-02-bar.png`, animations: "disabled" });
 
   // Back to the timer, which reports it's done and survives a reload.
-  const remembered = page.waitForResponse(
-    (r) => r.request().method() === "PATCH" && r.url().includes("/api/labs/"),
-  );
   await bar.click();
-  await page.clock.runFor(500);
+  await page.clock.runFor(1_000); // past the debounce that saves which step is open
   await expect(page.getByRole("timer")).toHaveText("Time's up");
-  await remembered;
+  // Reload only once the server has the timer's step as the open one. (Waiting for any save
+  // could match an earlier one for another step, and the reload would open there.)
+  const labId = /\/labs\/(lab_\w+)/.exec(page.url())?.[1] ?? "";
+  await expect
+    .poll(async () => {
+      const lab = (await (await page.request.get(`/api/labs/${labId}`)).json()) as {
+        currentStepId: string | null;
+        template: { sections: { steps: { id: string; title: string }[] }[] };
+      };
+      const wait = lab.template.sections
+        .flatMap((s) => s.steps)
+        .find((s) => s.title.includes("Let the flask stand"));
+      return lab.currentStepId !== null && lab.currentStepId === wait?.id;
+    })
+    .toBe(true);
   await page.reload();
   await page.clock.runFor(500);
   await expect(page.getByRole("timer")).toHaveText("Time's up");
