@@ -57,7 +57,8 @@ async def require_signature(
     return await call_next(request)
 
 
-@app.get("/healthz")
+# HEAD too: load balancers and wait-on probe health with HEAD.
+@app.api_route("/healthz", methods=["GET", "HEAD"])
 def healthz() -> dict[str, str]:
     return {"status": "ok"}
 

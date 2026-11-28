@@ -97,6 +97,7 @@ def _post(client: TestClient, path: str, payload: object, secret: str = SECRET):
 
 def test_api_rejects_unsigned_and_wrongly_signed(client: TestClient) -> None:
     assert client.get("/healthz").status_code == 200
+    assert client.head("/healthz").status_code == 200
     assert client.post("/v1/estimate", json={}).status_code == 401
     assert _post(client, "/v1/estimate", {}, secret="wrong" * 10).status_code == 401
 
