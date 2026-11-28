@@ -24,7 +24,7 @@ sec DATABASE_URL "$(tf database_url)"
 sec AZURE_CLIENT_ID "$(tf github_deploy_client_id)"
 sec AZURE_TENANT_ID "$(tf azure_tenant_id)"
 sec AZURE_SUBSCRIPTION_ID "$(az account show --query id -o tsv)"
-sec CLOUDFLARE_ACCOUNT_ID "$(terraform -chdir=infra/terraform console <<<'var.cloudflare_account_id' | tr -d '"')"
+sec CLOUDFLARE_ACCOUNT_ID "$(sed -n 's/^cloudflare_account_id *= *"\(.*\)"/\1/p' infra/terraform/terraform.tfvars)"
 sec CLOUDFLARE_API_TOKEN "$(keychain cloudflare-api-token)"
 
 echo "Cloudflare: Worker secrets"
