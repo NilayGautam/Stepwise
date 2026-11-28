@@ -5,7 +5,7 @@ Everything is created by Terraform in `terraform/`, except the Worker itself, wh
 
 ## One-time setup
 
-1. **Terraform state.** Create a storage account and container for state by hand, then:
+1. **Terraform state.** Create a storage account and container for state by hand (an Azure for Students subscription may only use swedencentral, denmarkeast, francecentral, belgiumcentral, and norwayeast; Stepwise uses francecentral), then:
 
    ```sh
    cd infra/terraform
@@ -49,7 +49,8 @@ Everything is created by Terraform in `terraform/`, except the Worker itself, wh
      echo "..." | wrangler secret put GOOGLE_CLIENT_SECRET
      ```
 
-   - In the GitHub repository, set the `production` environment's variables (`ENGINE_URL`, `AZURE_STORAGE_ACCOUNT`, `AZURE_BLOB_ENDPOINT`, `AZURE_QUEUE_ENDPOINT`, `KEK_ID`, `TURNSTILE_SITE_KEY`) from `terraform output`, and secrets (`DATABASE_URL`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` for OIDC login).
+   - In the GitHub repository, set the `production` environment's variables (`ENGINE_URL`, `AZURE_STORAGE_ACCOUNT`, `AZURE_BLOB_ENDPOINT`, `AZURE_QUEUE_ENDPOINT`, `KEK_ID`, `TURNSTILE_SITE_KEY`) from `terraform output`, and secrets (`DATABASE_URL`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and for the OIDC login `AZURE_CLIENT_ID` from `terraform output -raw github_deploy_client_id`, `AZURE_TENANT_ID` from `terraform output -raw azure_tenant_id`, and `AZURE_SUBSCRIPTION_ID`).
+     Terraform creates the deploy identity (`github.tf`): an Entra ID app that trusts only this repository's `production` environment and is Contributor on the Stepwise resource group alone.
 
 5. **Email.** Verify a sending domain in Resend (for example `mail.nilaygautam.com`) and set the Worker variable `EMAIL_FROM`.
 

@@ -13,6 +13,8 @@ jobs:
   engine:
     name: Engine image and Container Apps
     runs-on: ubuntu-latest
+    # The production environment is what Azure's federated credential trusts.
+    environment: production
     outputs:
       image: ${{ steps.meta.outputs.image }}
     steps:

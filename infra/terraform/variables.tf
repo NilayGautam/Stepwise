@@ -4,8 +4,10 @@ variable "azure_subscription_id" {
 }
 
 variable "location" {
-  type        = string
-  default     = "centralus"
+  type = string
+  # Azure for Students subscriptions may only deploy to swedencentral, denmarkeast,
+  # francecentral, belgiumcentral, and norwayeast; Paris is the closest to North America.
+  default     = "francecentral"
   description = "Azure region for every Azure resource."
 }
 
@@ -62,4 +64,10 @@ variable "db_allowed_ipv4_ranges" {
     "197.234.240.0/22", "198.41.128.0/17", "162.158.0.0/15", "104.16.0.0/13",
     "104.24.0.0/14", "172.64.0.0/13", "131.0.72.0/22",
   ]
+}
+
+variable "github_repository" {
+  type        = string
+  default     = "NilayGautam/Stepwise"
+  description = "owner/name of the GitHub repository whose Deploy workflow may sign in to Azure."
 }

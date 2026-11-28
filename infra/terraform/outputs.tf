@@ -49,3 +49,12 @@ output "database_url" {
   value       = "postgres://${azurerm_postgresql_flexible_server.main.administrator_login}:${random_password.db.result}@${azurerm_postgresql_flexible_server.main.fqdn}:5432/${azurerm_postgresql_flexible_server_database.main.name}?sslmode=require"
   sensitive   = true
 }
+
+output "github_deploy_client_id" {
+  value       = azuread_application.deploy.client_id
+  description = "AZURE_CLIENT_ID for the GitHub production environment."
+}
+
+output "azure_tenant_id" {
+  value = data.azurerm_client_config.current.tenant_id
+}
