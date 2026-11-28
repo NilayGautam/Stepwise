@@ -1,0 +1,113 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engine:
+    name: Engine (lint, types, tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/engine
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libreoffice-writer-nogui fonts-crosextra-carlito fonts-liberation tesseract-ocr tesseract-ocr-eng
+      - run: uv sync --frozen
+      - run: uv run ruff format --check src scripts tests
+      - run: uv run ruff check src scripts tests
+      - run: uv run pyright
+      - run: uv run pytest
+      - name: Contract schema is up to date
+        run: |
+          PYTHONPATH=src uv run python -m stepwise_engine.cli export-schema ../../packages/schema/contract.schema.json
+          git diff --exit-code ../../packages/schema/contract.schema.json
+
+  web:
+    name: Web (schema, lint, types, unit tests)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: stepwise_test
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/stepwise_test
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @stepwise/schema check
+      - run: pnpm --filter @stepwise/web lint
+      - run: pnpm --filter @stepwise/web typecheck
+      - run: pnpm --filter @stepwise/web test
+      - run: pnpm format:check
+
+  e2e:
+    name: End-to-end (full stack, dev model)
+    runs-on: ubuntu-latest
+    needs: [engine, web]
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: stepwise
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libreoffice-writer-nogui fonts-crosextra-carlito fonts-liberation tesseract-ocr tesseract-ocr-eng
+      - run: pnpm install --frozen-lockfile
+      - run: (cd services/engine && uv sync --frozen && uv run python scripts/build_fixtures.py)
+      - name: Local env and database
+        run: |
+          node scripts/setup-dev.mjs
+          sed -i 's#postgres://localhost:5432/stepwise#postgres://postgres:postgres@localhost:5432/stepwise#' apps/web/.env.local
+          pnpm --filter @stepwise/web db:migrate
+      - run: pnpm --filter @stepwise/web exec playwright install --with-deps chromium
+      - name: Start the stack
+        run: |
+          node scripts/dev.mjs > dev.log 2>&1 &
+          npx --yes wait-on@8 -t 180000 http://localhost:3100 http://127.0.0.1:8787/healthz
+      - run: pnpm --filter @stepwise/web test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: |
+            dev.log
+            apps/web/test-results
+
+  infra:
+    name: Terraform (fmt, validate)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v5
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate

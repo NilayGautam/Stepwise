@@ -1,0 +1,34 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "stepwise-web",
+  "main": "worker.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  // Served at the subdomain of nilaygautam.com (the zone is on Cloudflare).
+  "routes": [{ "pattern": "stepwise.nilaygautam.com", "custom_domain": true }],
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "stepwise-web",
+    },
+  ],
+  // Postgres on Azure, pooled through Hyperdrive. The id is set by Terraform (infra/).
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "REPLACE_WITH_HYPERDRIVE_ID",
+      "localConnectionString": "postgres://localhost:5432/stepwise",
+    },
+  ],
+  // Purges trash older than 30 days once a day.
+  "triggers": {
+    "crons": ["17 4 * * *", "*/30 * * * *"],
+  },
+  "observability": {
+    "enabled": true,
+  },
+}

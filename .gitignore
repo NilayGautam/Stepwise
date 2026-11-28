@@ -1,0 +1,41 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# builds
+.next/
+.open-next/
+.turbo/
+dist/
+.wrangler/
+*.tsbuildinfo
+next-env.d.ts
+
+# python
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# env and secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+*.pem
+
+# local data
+.azurite/
+.local/
+playwright-report/
+test-results/
+
+# terraform
+infra/**/.terraform/
+infra/**/*.tfstate
+infra/**/*.tfstate.*
+infra/**/*.tfplan
+infra/**/*.tfvars
+
+# os
+.DS_Store

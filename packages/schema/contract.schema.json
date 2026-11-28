@@ -1,0 +1,2303 @@
+{
+  "$defs": {
+    "ByokCredentials": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/EncryptedKey"
+        },
+        "mode": {
+          "const": "byok",
+          "default": "byok",
+          "title": "Mode",
+          "type": "string"
+        },
+        "provider": {
+          "$ref": "#/$defs/Provider"
+        }
+      },
+      "required": [
+        "mode",
+        "provider",
+        "key"
+      ],
+      "title": "ByokCredentials",
+      "type": "object"
+    },
+    "ChoiceOption": {
+      "additionalProperties": false,
+      "properties": {
+        "anchor": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "docx_area": "#/$defs/DocxAreaAnchor",
+                  "docx_canvas": "#/$defs/DocxCanvasAnchor",
+                  "docx_cell": "#/$defs/DocxCellAnchor",
+                  "docx_checkbox": "#/$defs/DocxCheckboxAnchor",
+                  "docx_insert_after": "#/$defs/DocxInsertAfterAnchor",
+                  "docx_lines": "#/$defs/DocxLinesAnchor",
+                  "docx_paragraph": "#/$defs/DocxParagraphAnchor",
+                  "docx_sdt": "#/$defs/DocxContentControlAnchor",
+                  "docx_span": "#/$defs/DocxSpanAnchor",
+                  "docx_textbox": "#/$defs/DocxTextBoxAnchor",
+                  "pdf_checkbox": "#/$defs/PdfCheckboxAnchor",
+                  "pdf_region": "#/$defs/PdfRegionAnchor",
+                  "pdf_widget": "#/$defs/PdfWidgetAnchor"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/DocxSpanAnchor"
+                },
+                {
+                  "$ref": "#/$defs/DocxParagraphAnchor"
+                },
+                {
+                  "$ref": "#/$defs/DocxLinesAnchor"
+                },
+                {
+                  "$ref": "#/$defs/DocxInsertAfterAnchor"
+                },
+                {
+                  "$ref": "#/$defs/DocxCellAnchor"
+                },
+                {
+                  "$ref": "#/$defs/DocxCheckboxAnchor"
+                },
+                {
+                  "$ref": "#/$defs/DocxContentControlAnchor"
+                },
+                {
+                  "$ref": "#/$defs/DocxTextBoxAnchor"
+                },
+                {
+                  "$ref": "#/$defs/DocxCanvasAnchor"
+                },
+                {
+                  "$ref": "#/$defs/DocxAreaAnchor"
+                },
+                {
+                  "$ref": "#/$defs/PdfWidgetAnchor"
+                },
+                {
+                  "$ref": "#/$defs/PdfRegionAnchor"
+                },
+                {
+                  "$ref": "#/$defs/PdfCheckboxAnchor"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Checkbox for this option, when the manual has one per option.",
+          "title": "Anchor"
+        },
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "label",
+        "anchor"
+      ],
+      "title": "ChoiceOption",
+      "type": "object"
+    },
+    "ChoiceSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "multiple": {
+          "default": false,
+          "title": "Multiple",
+          "type": "boolean"
+        },
+        "options": {
+          "items": {
+            "$ref": "#/$defs/ChoiceOption"
+          },
+          "title": "Options",
+          "type": "array"
+        }
+      },
+      "required": [
+        "multiple",
+        "options"
+      ],
+      "title": "ChoiceSpec",
+      "type": "object"
+    },
+    "ChoiceValue": {
+      "additionalProperties": false,
+      "properties": {
+        "selected": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Selected",
+          "type": "array"
+        }
+      },
+      "required": [
+        "selected"
+      ],
+      "title": "ChoiceValue",
+      "type": "object"
+    },
+    "CompletedEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "template": {
+          "$ref": "#/$defs/LabTemplate"
+        },
+        "template_id": {
+          "title": "Template Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "completed",
+          "default": "completed",
+          "title": "Type",
+          "type": "string"
+        },
+        "usage": {
+          "items": {
+            "$ref": "#/$defs/Usage"
+          },
+          "title": "Usage",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "template_id",
+        "template",
+        "usage"
+      ],
+      "title": "CompletedEvent",
+      "type": "object"
+    },
+    "Confidence": {
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ],
+      "title": "Confidence",
+      "type": "string"
+    },
+    "CostEstimateRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "document_blob": {
+          "title": "Document Blob",
+          "type": "string"
+        },
+        "format": {
+          "enum": [
+            "docx",
+            "pdf"
+          ],
+          "title": "Format",
+          "type": "string"
+        },
+        "provider": {
+          "$ref": "#/$defs/Provider"
+        }
+      },
+      "required": [
+        "provider",
+        "document_blob",
+        "format"
+      ],
+      "title": "CostEstimateRequest",
+      "type": "object"
+    },
+    "CostEstimateResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "high_usd": {
+          "title": "High Usd",
+          "type": "number"
+        },
+        "low_usd": {
+          "title": "Low Usd",
+          "type": "number"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "page_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Page Count"
+        },
+        "provider": {
+          "$ref": "#/$defs/Provider"
+        }
+      },
+      "required": [
+        "provider",
+        "model",
+        "low_usd",
+        "high_usd",
+        "page_count"
+      ],
+      "title": "CostEstimateResponse",
+      "type": "object"
+    },
+    "DocumentInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "enum": [
+            "docx",
+            "pdf"
+          ],
+          "title": "Format",
+          "type": "string"
+        },
+        "page_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Page Count"
+        },
+        "sha256": {
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "format",
+        "sha256",
+        "page_count"
+      ],
+      "title": "DocumentInfo",
+      "type": "object"
+    },
+    "DocxAreaAnchor": {
+      "additionalProperties": false,
+      "description": "Consecutive empty paragraphs that together leave room for a drawing or a long answer.",
+      "properties": {
+        "blocks": {
+          "description": "Element paths of the paragraphs, in order.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Blocks",
+          "type": "array"
+        },
+        "kind": {
+          "const": "docx_area",
+          "default": "docx_area",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "blocks"
+      ],
+      "title": "DocxAreaAnchor",
+      "type": "object"
+    },
+    "DocxCanvasAnchor": {
+      "additionalProperties": false,
+      "description": "An empty drawing canvas, replaced by the student's picture.",
+      "properties": {
+        "kind": {
+          "const": "docx_canvas",
+          "default": "docx_canvas",
+          "title": "Kind",
+          "type": "string"
+        },
+        "path": {
+          "description": "Element path of the w:drawing that holds the canvas.",
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "path"
+      ],
+      "title": "DocxCanvasAnchor",
+      "type": "object"
+    },
+    "DocxCellAnchor": {
+      "additionalProperties": false,
+      "description": "An empty table cell.",
+      "properties": {
+        "col": {
+          "title": "Col",
+          "type": "integer"
+        },
+        "kind": {
+          "const": "docx_cell",
+          "default": "docx_cell",
+          "title": "Kind",
+          "type": "string"
+        },
+        "row": {
+          "title": "Row",
+          "type": "integer"
+        },
+        "table": {
+          "description": "Element path of the table.",
+          "title": "Table",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "table",
+        "row",
+        "col"
+      ],
+      "title": "DocxCellAnchor",
+      "type": "object"
+    },
+    "DocxCheckboxAnchor": {
+      "additionalProperties": false,
+      "description": "A checkbox glyph inside a paragraph, or a checkbox content control.",
+      "properties": {
+        "block": {
+          "title": "Block",
+          "type": "string"
+        },
+        "kind": {
+          "const": "docx_checkbox",
+          "default": "docx_checkbox",
+          "title": "Kind",
+          "type": "string"
+        },
+        "offset": {
+          "description": "Character offset of the glyph within the paragraph text.",
+          "title": "Offset",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "block",
+        "offset"
+      ],
+      "title": "DocxCheckboxAnchor",
+      "type": "object"
+    },
+    "DocxContentControlAnchor": {
+      "additionalProperties": false,
+      "description": "A plain-text content control (w:sdt).",
+      "properties": {
+        "kind": {
+          "const": "docx_sdt",
+          "default": "docx_sdt",
+          "title": "Kind",
+          "type": "string"
+        },
+        "path": {
+          "description": "Element path of the w:sdt element.",
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "path"
+      ],
+      "title": "DocxContentControlAnchor",
+      "type": "object"
+    },
+    "DocxInsertAfterAnchor": {
+      "additionalProperties": false,
+      "description": "A new paragraph inserted after a question that has no answer space.",
+      "properties": {
+        "block": {
+          "title": "Block",
+          "type": "string"
+        },
+        "kind": {
+          "const": "docx_insert_after",
+          "default": "docx_insert_after",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "block"
+      ],
+      "title": "DocxInsertAfterAnchor",
+      "type": "object"
+    },
+    "DocxLinesAnchor": {
+      "additionalProperties": false,
+      "description": "Consecutive paragraphs that consist only of underscores (a multi-line answer area).",
+      "properties": {
+        "blocks": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Blocks",
+          "type": "array"
+        },
+        "kind": {
+          "const": "docx_lines",
+          "default": "docx_lines",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "blocks"
+      ],
+      "title": "DocxLinesAnchor",
+      "type": "object"
+    },
+    "DocxParagraphAnchor": {
+      "additionalProperties": false,
+      "description": "An empty paragraph that the value is written into.",
+      "properties": {
+        "block": {
+          "title": "Block",
+          "type": "string"
+        },
+        "kind": {
+          "const": "docx_paragraph",
+          "default": "docx_paragraph",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "block"
+      ],
+      "title": "DocxParagraphAnchor",
+      "type": "object"
+    },
+    "DocxSpanAnchor": {
+      "additionalProperties": false,
+      "description": "A character range inside a paragraph, usually a run of underscores.",
+      "properties": {
+        "block": {
+          "description": "Element path of the paragraph inside the document body.",
+          "title": "Block",
+          "type": "string"
+        },
+        "end": {
+          "description": "End character offset (exclusive).",
+          "title": "End",
+          "type": "integer"
+        },
+        "kind": {
+          "const": "docx_span",
+          "default": "docx_span",
+          "title": "Kind",
+          "type": "string"
+        },
+        "start": {
+          "description": "Start character offset within the paragraph text model.",
+          "title": "Start",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "block",
+        "start",
+        "end"
+      ],
+      "title": "DocxSpanAnchor",
+      "type": "object"
+    },
+    "DocxTextBoxAnchor": {
+      "additionalProperties": false,
+      "description": "An empty text box, written into like a small page of its own.",
+      "properties": {
+        "kind": {
+          "const": "docx_textbox",
+          "default": "docx_textbox",
+          "title": "Kind",
+          "type": "string"
+        },
+        "path": {
+          "description": "Element path of the w:txbxContent. When Word also stored an old-style (VML) copy of the box, this is the modern (DrawingML) one, and the copy is dropped on write.",
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "path"
+      ],
+      "title": "DocxTextBoxAnchor",
+      "type": "object"
+    },
+    "EncryptedKey": {
+      "additionalProperties": false,
+      "description": "A student's API key, encrypted by the web app with the engine's public key.\n\nHybrid encryption: a random AES-256-GCM data key encrypts the API key,\nand the data key is wrapped with RSA-OAEP-256. Only the engine can unwrap it.",
+      "properties": {
+        "alg": {
+          "const": "RSA-OAEP-256+A256GCM",
+          "default": "RSA-OAEP-256+A256GCM",
+          "title": "Alg",
+          "type": "string"
+        },
+        "ciphertext": {
+          "description": "Base64 AES-GCM ciphertext including the 16-byte tag.",
+          "title": "Ciphertext",
+          "type": "string"
+        },
+        "iv": {
+          "description": "Base64 12-byte GCM nonce.",
+          "title": "Iv",
+          "type": "string"
+        },
+        "kid": {
+          "description": "Id of the key-encryption key that wrapped the data key.",
+          "title": "Kid",
+          "type": "string"
+        },
+        "wrapped_key": {
+          "description": "Base64 RSA-OAEP-256 wrapped AES key.",
+          "title": "Wrapped Key",
+          "type": "string"
+        }
+      },
+      "required": [
+        "alg",
+        "kid",
+        "wrapped_key",
+        "iv",
+        "ciphertext"
+      ],
+      "title": "EncryptedKey",
+      "type": "object"
+    },
+    "EventEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "event": {
+          "discriminator": {
+            "mapping": {
+              "completed": "#/$defs/CompletedEvent",
+              "failed": "#/$defs/FailedEvent",
+              "outline_ready": "#/$defs/OutlineReadyEvent",
+              "section_published": "#/$defs/SectionPublishedEvent"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/OutlineReadyEvent"
+            },
+            {
+              "$ref": "#/$defs/SectionPublishedEvent"
+            },
+            {
+              "$ref": "#/$defs/CompletedEvent"
+            },
+            {
+              "$ref": "#/$defs/FailedEvent"
+            }
+          ],
+          "title": "Event"
+        }
+      },
+      "required": [
+        "event"
+      ],
+      "title": "EventEnvelope",
+      "type": "object"
+    },
+    "FailedEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "cause": {
+          "$ref": "#/$defs/FailureCause"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "description": "Plain-language message safe to show the student.",
+          "title": "Message",
+          "type": "string"
+        },
+        "retryable": {
+          "title": "Retryable",
+          "type": "boolean"
+        },
+        "template_id": {
+          "title": "Template Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "failed",
+          "default": "failed",
+          "title": "Type",
+          "type": "string"
+        },
+        "usage": {
+          "items": {
+            "$ref": "#/$defs/Usage"
+          },
+          "title": "Usage",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "template_id",
+        "cause",
+        "code",
+        "message",
+        "retryable",
+        "usage"
+      ],
+      "title": "FailedEvent",
+      "type": "object"
+    },
+    "FailureCause": {
+      "enum": [
+        "document",
+        "provider_key",
+        "provider",
+        "internal"
+      ],
+      "title": "FailureCause",
+      "type": "string"
+    },
+    "FieldKind": {
+      "enum": [
+        "measurement",
+        "calculation",
+        "response",
+        "administrative"
+      ],
+      "title": "FieldKind",
+      "type": "string"
+    },
+    "FieldSpot": {
+      "additionalProperties": false,
+      "description": "What the student sees when Stepwise asks \"What is this?\" about an unsure answer space.",
+      "properties": {
+        "can_hold_image": {
+          "description": "Whether the space can take a picture or drawing instead of text.",
+          "title": "Can Hold Image",
+          "type": "boolean"
+        },
+        "context": {
+          "description": "The text around the space with the space marked as \u27e6...\u27e7 (Word manuals).",
+          "title": "Context",
+          "type": "string"
+        },
+        "crop": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SpotCrop"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The page around the space (PDF manuals)."
+        },
+        "reason": {
+          "description": "Why Stepwise is unsure, in plain language.",
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason",
+        "context",
+        "crop",
+        "can_hold_image"
+      ],
+      "title": "FieldSpot",
+      "type": "object"
+    },
+    "FieldType": {
+      "enum": [
+        "text",
+        "number",
+        "table",
+        "choice",
+        "image",
+        "date",
+        "initials"
+      ],
+      "title": "FieldType",
+      "type": "string"
+    },
+    "Formula": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "description": "Human-readable formula, e.g. 'mean of trials 1-3'.",
+          "title": "Description",
+          "type": "string"
+        },
+        "expression": {
+          "description": "Expression in the Stepwise formula language.",
+          "title": "Expression",
+          "type": "string"
+        }
+      },
+      "required": [
+        "expression",
+        "description"
+      ],
+      "title": "Formula",
+      "type": "object"
+    },
+    "HostedCredentials": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "const": "hosted",
+          "default": "hosted",
+          "title": "Mode",
+          "type": "string"
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "title": "HostedCredentials",
+      "type": "object"
+    },
+    "ImageValue": {
+      "additionalProperties": false,
+      "properties": {
+        "blob": {
+          "description": "Blob path of the uploaded image.",
+          "title": "Blob",
+          "type": "string"
+        },
+        "content_type": {
+          "enum": [
+            "image/png",
+            "image/jpeg"
+          ],
+          "title": "Content Type",
+          "type": "string"
+        },
+        "height": {
+          "title": "Height",
+          "type": "integer"
+        },
+        "strokes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Blob path of the drawing's strokes (JSON), when it was drawn in Stepwise.",
+          "title": "Strokes"
+        },
+        "width": {
+          "title": "Width",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "blob",
+        "content_type",
+        "width",
+        "height",
+        "strokes"
+      ],
+      "title": "ImageValue",
+      "type": "object"
+    },
+    "IngestJob": {
+      "additionalProperties": false,
+      "description": "Queue message that starts or resumes processing a template.",
+      "properties": {
+        "attempt": {
+          "default": 1,
+          "title": "Attempt",
+          "type": "integer"
+        },
+        "credentials": {
+          "discriminator": {
+            "mapping": {
+              "byok": "#/$defs/ByokCredentials",
+              "hosted": "#/$defs/HostedCredentials"
+            },
+            "propertyName": "mode"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/HostedCredentials"
+            },
+            {
+              "$ref": "#/$defs/ByokCredentials"
+            }
+          ],
+          "title": "Credentials"
+        },
+        "document_blob": {
+          "title": "Document Blob",
+          "type": "string"
+        },
+        "format": {
+          "enum": [
+            "docx",
+            "pdf"
+          ],
+          "title": "Format",
+          "type": "string"
+        },
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "sha256": {
+          "title": "Sha256",
+          "type": "string"
+        },
+        "template_id": {
+          "title": "Template Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id",
+        "template_id",
+        "document_blob",
+        "format",
+        "sha256",
+        "credentials",
+        "attempt"
+      ],
+      "title": "IngestJob",
+      "type": "object"
+    },
+    "KeyValidationRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/EncryptedKey"
+        },
+        "provider": {
+          "$ref": "#/$defs/Provider"
+        }
+      },
+      "required": [
+        "provider",
+        "key"
+      ],
+      "title": "KeyValidationRequest",
+      "type": "object"
+    },
+    "KeyValidationResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Code"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Message"
+        },
+        "ok": {
+          "title": "Ok",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ok",
+        "code",
+        "message"
+      ],
+      "title": "KeyValidationResponse",
+      "type": "object"
+    },
+    "LabTemplate": {
+      "additionalProperties": false,
+      "properties": {
+        "document": {
+          "$ref": "#/$defs/DocumentInfo"
+        },
+        "outline": {
+          "$ref": "#/$defs/Outline"
+        },
+        "schema_version": {
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "sections": {
+          "items": {
+            "$ref": "#/$defs/Section"
+          },
+          "title": "Sections",
+          "type": "array"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "document",
+        "title",
+        "outline",
+        "sections"
+      ],
+      "title": "LabTemplate",
+      "type": "object"
+    },
+    "NumberSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "decimals": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Decimals"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "unit_printed": {
+          "default": false,
+          "description": "True when the manual already prints the unit next to the blank.",
+          "title": "Unit Printed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "unit",
+        "unit_printed",
+        "decimals"
+      ],
+      "title": "NumberSpec",
+      "type": "object"
+    },
+    "Outline": {
+      "additionalProperties": false,
+      "properties": {
+        "context": {
+          "description": "Document-wide facts later passes need (trials, units, ...).",
+          "title": "Context",
+          "type": "string"
+        },
+        "sections": {
+          "items": {
+            "$ref": "#/$defs/OutlineSection"
+          },
+          "title": "Sections",
+          "type": "array"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "sections",
+        "context"
+      ],
+      "title": "Outline",
+      "type": "object"
+    },
+    "OutlineReadyEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "page_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Page Count"
+        },
+        "section_titles": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Section Titles",
+          "type": "array"
+        },
+        "template_id": {
+          "title": "Template Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "type": {
+          "const": "outline_ready",
+          "default": "outline_ready",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "template_id",
+        "title",
+        "section_titles",
+        "page_count"
+      ],
+      "title": "OutlineReadyEvent",
+      "type": "object"
+    },
+    "OutlineSection": {
+      "additionalProperties": false,
+      "properties": {
+        "end_block": {
+          "title": "End Block",
+          "type": "string"
+        },
+        "phase": {
+          "$ref": "#/$defs/Phase"
+        },
+        "start_block": {
+          "title": "Start Block",
+          "type": "string"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "phase",
+        "start_block",
+        "end_block",
+        "summary"
+      ],
+      "title": "OutlineSection",
+      "type": "object"
+    },
+    "PageCrop": {
+      "additionalProperties": false,
+      "description": "A picture of part of a PDF page, rendered from the document when a section is published.",
+      "properties": {
+        "blob": {
+          "description": "Blob path of the PNG.",
+          "title": "Blob",
+          "type": "string"
+        },
+        "height": {
+          "description": "Height in pixels.",
+          "title": "Height",
+          "type": "integer"
+        },
+        "width": {
+          "description": "Width in pixels.",
+          "title": "Width",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "blob",
+        "width",
+        "height"
+      ],
+      "title": "PageCrop",
+      "type": "object"
+    },
+    "Passage": {
+      "additionalProperties": false,
+      "description": "Text of a manual block cited by a step or field, so the student can check the source.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "page"
+      ],
+      "title": "Passage",
+      "type": "object"
+    },
+    "PdfCheckboxAnchor": {
+      "additionalProperties": false,
+      "description": "A drawn or glyph checkbox on a flat PDF page.",
+      "properties": {
+        "kind": {
+          "const": "pdf_checkbox",
+          "default": "pdf_checkbox",
+          "title": "Kind",
+          "type": "string"
+        },
+        "page": {
+          "title": "Page",
+          "type": "integer"
+        },
+        "rect": {
+          "$ref": "#/$defs/Rect"
+        },
+        "skew": {
+          "default": 0.0,
+          "description": "Tilt of a scanned page, as for pdf_region.",
+          "title": "Skew",
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "page",
+        "rect",
+        "skew"
+      ],
+      "title": "PdfCheckboxAnchor",
+      "type": "object"
+    },
+    "PdfRegionAnchor": {
+      "additionalProperties": false,
+      "description": "A region of a flat PDF page where text or an image is written.",
+      "properties": {
+        "baselines": {
+          "description": "For answer lines: the y coordinate of each line, so text sits on them.",
+          "items": {
+            "type": "number"
+          },
+          "title": "Baselines",
+          "type": "array"
+        },
+        "kind": {
+          "const": "pdf_region",
+          "default": "pdf_region",
+          "title": "Kind",
+          "type": "string"
+        },
+        "page": {
+          "title": "Page",
+          "type": "integer"
+        },
+        "rect": {
+          "$ref": "#/$defs/Rect"
+        },
+        "skew": {
+          "default": 0.0,
+          "description": "Tilt of a scanned page in degrees. When not zero, rect and baselines are on the page straightened about its center, and writes are rotated back by this angle.",
+          "title": "Skew",
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "page",
+        "rect",
+        "baselines",
+        "skew"
+      ],
+      "title": "PdfRegionAnchor",
+      "type": "object"
+    },
+    "PdfWidgetAnchor": {
+      "additionalProperties": false,
+      "description": "An AcroForm field widget.",
+      "properties": {
+        "kind": {
+          "const": "pdf_widget",
+          "default": "pdf_widget",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "on_state": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Export value that marks a checkbox or radio as selected.",
+          "title": "On State"
+        },
+        "page": {
+          "title": "Page",
+          "type": "integer"
+        },
+        "widget_type": {
+          "enum": [
+            "text",
+            "checkbox",
+            "radio",
+            "choice"
+          ],
+          "title": "Widget Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "page",
+        "name",
+        "widget_type",
+        "on_state"
+      ],
+      "title": "PdfWidgetAnchor",
+      "type": "object"
+    },
+    "Phase": {
+      "enum": [
+        "pre_lab",
+        "in_lab",
+        "post_lab",
+        "reference"
+      ],
+      "title": "Phase",
+      "type": "string"
+    },
+    "Provider": {
+      "enum": [
+        "anthropic",
+        "openai",
+        "google"
+      ],
+      "title": "Provider",
+      "type": "string"
+    },
+    "Rect": {
+      "additionalProperties": false,
+      "description": "A PDF rectangle in PDF points, origin top-left (PyMuPDF convention).",
+      "properties": {
+        "x0": {
+          "title": "X0",
+          "type": "number"
+        },
+        "x1": {
+          "title": "X1",
+          "type": "number"
+        },
+        "y0": {
+          "title": "Y0",
+          "type": "number"
+        },
+        "y1": {
+          "title": "Y1",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x0",
+        "y0",
+        "x1",
+        "y1"
+      ],
+      "title": "Rect",
+      "type": "object"
+    },
+    "RenderRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "document_blob": {
+          "title": "Document Blob",
+          "type": "string"
+        },
+        "output_blob": {
+          "title": "Output Blob",
+          "type": "string"
+        },
+        "output_format": {
+          "enum": [
+            "docx",
+            "pdf"
+          ],
+          "title": "Output Format",
+          "type": "string"
+        },
+        "template": {
+          "$ref": "#/$defs/LabTemplate"
+        },
+        "values": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/ImageValue"
+              },
+              {
+                "$ref": "#/$defs/TableValue"
+              },
+              {
+                "$ref": "#/$defs/ChoiceValue"
+              }
+            ]
+          },
+          "title": "Values",
+          "type": "object"
+        }
+      },
+      "required": [
+        "template",
+        "document_blob",
+        "values",
+        "output_blob",
+        "output_format"
+      ],
+      "title": "RenderRequest",
+      "type": "object"
+    },
+    "RenderResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "issues": {
+          "items": {
+            "$ref": "#/$defs/VerificationIssue"
+          },
+          "title": "Issues",
+          "type": "array"
+        },
+        "ok": {
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "output_blob": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Output Blob"
+        },
+        "size_bytes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Size Bytes"
+        }
+      },
+      "required": [
+        "ok",
+        "output_blob",
+        "size_bytes",
+        "issues"
+      ],
+      "title": "RenderResponse",
+      "type": "object"
+    },
+    "Section": {
+      "additionalProperties": false,
+      "properties": {
+        "fields": {
+          "items": {
+            "$ref": "#/$defs/TemplateField"
+          },
+          "title": "Fields",
+          "type": "array"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "index": {
+          "title": "Index",
+          "type": "integer"
+        },
+        "passages": {
+          "items": {
+            "$ref": "#/$defs/Passage"
+          },
+          "title": "Passages",
+          "type": "array"
+        },
+        "phase": {
+          "$ref": "#/$defs/Phase"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/Step"
+          },
+          "title": "Steps",
+          "type": "array"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "index",
+        "title",
+        "phase",
+        "summary",
+        "fields",
+        "steps",
+        "passages"
+      ],
+      "title": "Section",
+      "type": "object"
+    },
+    "SectionPublishedEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "section": {
+          "$ref": "#/$defs/Section"
+        },
+        "template_id": {
+          "title": "Template Id",
+          "type": "string"
+        },
+        "total_sections": {
+          "title": "Total Sections",
+          "type": "integer"
+        },
+        "type": {
+          "const": "section_published",
+          "default": "section_published",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "template_id",
+        "section",
+        "total_sections"
+      ],
+      "title": "SectionPublishedEvent",
+      "type": "object"
+    },
+    "SpotCrop": {
+      "additionalProperties": false,
+      "properties": {
+        "blob": {
+          "description": "Blob path of the PNG.",
+          "title": "Blob",
+          "type": "string"
+        },
+        "height": {
+          "description": "Height in pixels.",
+          "title": "Height",
+          "type": "integer"
+        },
+        "mark": {
+          "$ref": "#/$defs/Rect",
+          "description": "Where the answer space is inside the crop, as fractions (0 to 1) of its size."
+        },
+        "width": {
+          "description": "Width in pixels.",
+          "title": "Width",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "blob",
+        "width",
+        "height",
+        "mark"
+      ],
+      "title": "SpotCrop",
+      "type": "object"
+    },
+    "Step": {
+      "additionalProperties": false,
+      "properties": {
+        "depends_on": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "At most two short sentences.",
+          "title": "Detail"
+        },
+        "duration_minutes": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Minutes"
+        },
+        "during_wait": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Id of an earlier wait step in the same section that this step can be done during, so the student can work while waiting (spec/Tech.md, Fastest path).",
+          "title": "During Wait"
+        },
+        "field_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Field Ids",
+          "type": "array"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/StepKind"
+        },
+        "safety": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Safety note from the manual, verbatim.",
+          "title": "Safety"
+        },
+        "section_id": {
+          "title": "Section Id",
+          "type": "string"
+        },
+        "source": {
+          "description": "Block ids this step comes from.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Source",
+          "type": "array"
+        },
+        "title": {
+          "description": "Short imperative instruction.",
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "section_id",
+        "kind",
+        "title",
+        "detail",
+        "safety",
+        "field_ids",
+        "source",
+        "duration_minutes",
+        "depends_on",
+        "during_wait"
+      ],
+      "title": "Step",
+      "type": "object"
+    },
+    "StepKind": {
+      "enum": [
+        "action",
+        "input",
+        "wait"
+      ],
+      "title": "StepKind",
+      "type": "string"
+    },
+    "TableCellAnchor": {
+      "additionalProperties": false,
+      "properties": {
+        "anchor": {
+          "discriminator": {
+            "mapping": {
+              "docx_area": "#/$defs/DocxAreaAnchor",
+              "docx_canvas": "#/$defs/DocxCanvasAnchor",
+              "docx_cell": "#/$defs/DocxCellAnchor",
+              "docx_checkbox": "#/$defs/DocxCheckboxAnchor",
+              "docx_insert_after": "#/$defs/DocxInsertAfterAnchor",
+              "docx_lines": "#/$defs/DocxLinesAnchor",
+              "docx_paragraph": "#/$defs/DocxParagraphAnchor",
+              "docx_sdt": "#/$defs/DocxContentControlAnchor",
+              "docx_span": "#/$defs/DocxSpanAnchor",
+              "docx_textbox": "#/$defs/DocxTextBoxAnchor",
+              "pdf_checkbox": "#/$defs/PdfCheckboxAnchor",
+              "pdf_region": "#/$defs/PdfRegionAnchor",
+              "pdf_widget": "#/$defs/PdfWidgetAnchor"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/DocxSpanAnchor"
+            },
+            {
+              "$ref": "#/$defs/DocxParagraphAnchor"
+            },
+            {
+              "$ref": "#/$defs/DocxLinesAnchor"
+            },
+            {
+              "$ref": "#/$defs/DocxInsertAfterAnchor"
+            },
+            {
+              "$ref": "#/$defs/DocxCellAnchor"
+            },
+            {
+              "$ref": "#/$defs/DocxCheckboxAnchor"
+            },
+            {
+              "$ref": "#/$defs/DocxContentControlAnchor"
+            },
+            {
+              "$ref": "#/$defs/DocxTextBoxAnchor"
+            },
+            {
+              "$ref": "#/$defs/DocxCanvasAnchor"
+            },
+            {
+              "$ref": "#/$defs/DocxAreaAnchor"
+            },
+            {
+              "$ref": "#/$defs/PdfWidgetAnchor"
+            },
+            {
+              "$ref": "#/$defs/PdfRegionAnchor"
+            },
+            {
+              "$ref": "#/$defs/PdfCheckboxAnchor"
+            }
+          ],
+          "title": "Anchor"
+        },
+        "col": {
+          "title": "Col",
+          "type": "string"
+        },
+        "row": {
+          "title": "Row",
+          "type": "string"
+        }
+      },
+      "required": [
+        "row",
+        "col",
+        "anchor"
+      ],
+      "title": "TableCellAnchor",
+      "type": "object"
+    },
+    "TableColumn": {
+      "additionalProperties": false,
+      "properties": {
+        "decimals": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Decimals"
+        },
+        "formula": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Per-row formula using other columns of the same row, e.g. '$final - $initial'.",
+          "title": "Formula"
+        },
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "type": {
+          "default": "number",
+          "enum": [
+            "text",
+            "number"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        }
+      },
+      "required": [
+        "key",
+        "label",
+        "type",
+        "unit",
+        "decimals",
+        "formula"
+      ],
+      "title": "TableColumn",
+      "type": "object"
+    },
+    "TableRow": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "label"
+      ],
+      "title": "TableRow",
+      "type": "object"
+    },
+    "TableSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "cells": {
+          "items": {
+            "$ref": "#/$defs/TableCellAnchor"
+          },
+          "title": "Cells",
+          "type": "array"
+        },
+        "columns": {
+          "items": {
+            "$ref": "#/$defs/TableColumn"
+          },
+          "title": "Columns",
+          "type": "array"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/TableRow"
+          },
+          "title": "Rows",
+          "type": "array"
+        }
+      },
+      "required": [
+        "columns",
+        "rows",
+        "cells"
+      ],
+      "title": "TableSpec",
+      "type": "object"
+    },
+    "TableValue": {
+      "additionalProperties": false,
+      "properties": {
+        "cells": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "description": "row key -> column key -> value text.",
+          "title": "Cells",
+          "type": "object"
+        }
+      },
+      "required": [
+        "cells"
+      ],
+      "title": "TableValue",
+      "type": "object"
+    },
+    "TemplateField": {
+      "additionalProperties": false,
+      "properties": {
+        "anchor": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "docx_area": "#/$defs/DocxAreaAnchor",
+                  "docx_canvas": "#/$defs/DocxCanvasAnchor",
+                  "docx_cell": "#/$defs/DocxCellAnchor",
+                  "docx_checkbox": "#/$defs/DocxCheckboxAnchor",
+                  "docx_insert_after": "#/$defs/DocxInsertAfterAnchor",
+                  "docx_lines": "#/$defs/DocxLinesAnchor",
+                  "docx_paragraph": "#/$defs/DocxParagraphAnchor",
+                  "docx_sdt": "#/$defs/DocxContentControlAnchor",
+                  "docx_span": "#/$defs/DocxSpanAnchor",
+                  "docx_textbox": "#/$defs/DocxTextBoxAnchor",
+                  "pdf_checkbox": "#/$defs/PdfCheckboxAnchor",
+                  "pdf_region": "#/$defs/PdfRegionAnchor",
+                  "pdf_widget": "#/$defs/PdfWidgetAnchor"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/DocxSpanAnchor"
+                },
+                {
+                  "$ref": "#/$defs/DocxParagraphAnchor"
+                },
+                {
+                  "$ref": "#/$defs/DocxLinesAnchor"
+                },
+                {
+                  "$ref": "#/$defs/DocxInsertAfterAnchor"
+                },
+                {
+                  "$ref": "#/$defs/DocxCellAnchor"
+                },
+                {
+                  "$ref": "#/$defs/DocxCheckboxAnchor"
+                },
+                {
+                  "$ref": "#/$defs/DocxContentControlAnchor"
+                },
+                {
+                  "$ref": "#/$defs/DocxTextBoxAnchor"
+                },
+                {
+                  "$ref": "#/$defs/DocxCanvasAnchor"
+                },
+                {
+                  "$ref": "#/$defs/DocxAreaAnchor"
+                },
+                {
+                  "$ref": "#/$defs/PdfWidgetAnchor"
+                },
+                {
+                  "$ref": "#/$defs/PdfRegionAnchor"
+                },
+                {
+                  "$ref": "#/$defs/PdfCheckboxAnchor"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Anchor"
+        },
+        "backdrop": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PageCrop"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The printed area an image is placed on (PDF), shown under the drawing pad so the student draws on the real scale or graph paper."
+        },
+        "choice": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ChoiceSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence",
+          "default": "high"
+        },
+        "confidence_note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence Note"
+        },
+        "formula": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Formula"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "help": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Help"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/FieldKind"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "multiline": {
+          "default": false,
+          "title": "Multiline",
+          "type": "boolean"
+        },
+        "number": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NumberSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "required": {
+          "default": true,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "section_id": {
+          "title": "Section Id",
+          "type": "string"
+        },
+        "source": {
+          "description": "Block ids this field comes from.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Source",
+          "type": "array"
+        },
+        "spot": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FieldSpot"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Set when Stepwise asks the student what this space is."
+        },
+        "table": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TableSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "type": {
+          "$ref": "#/$defs/FieldType"
+        }
+      },
+      "required": [
+        "id",
+        "section_id",
+        "label",
+        "type",
+        "kind",
+        "required",
+        "confidence",
+        "confidence_note",
+        "multiline",
+        "help",
+        "number",
+        "choice",
+        "table",
+        "formula",
+        "anchor",
+        "source",
+        "spot",
+        "backdrop"
+      ],
+      "title": "TemplateField",
+      "type": "object"
+    },
+    "Usage": {
+      "additionalProperties": false,
+      "properties": {
+        "cache_read_tokens": {
+          "default": 0,
+          "title": "Cache Read Tokens",
+          "type": "integer"
+        },
+        "cache_write_tokens": {
+          "default": 0,
+          "title": "Cache Write Tokens",
+          "type": "integer"
+        },
+        "cost_usd": {
+          "default": 0.0,
+          "title": "Cost Usd",
+          "type": "number"
+        },
+        "input_tokens": {
+          "default": 0,
+          "title": "Input Tokens",
+          "type": "integer"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "output_tokens": {
+          "default": 0,
+          "title": "Output Tokens",
+          "type": "integer"
+        },
+        "provider": {
+          "$ref": "#/$defs/Provider"
+        }
+      },
+      "required": [
+        "provider",
+        "model",
+        "input_tokens",
+        "output_tokens",
+        "cache_read_tokens",
+        "cache_write_tokens",
+        "cost_usd"
+      ],
+      "title": "Usage",
+      "type": "object"
+    },
+    "VerificationIssue": {
+      "additionalProperties": false,
+      "properties": {
+        "field_id": {
+          "title": "Field Id",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field_id",
+        "message"
+      ],
+      "title": "VerificationIssue",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Root type that pulls every contract model into the exported JSON Schema.",
+  "properties": {
+    "choice_value": {
+      "$ref": "#/$defs/ChoiceValue"
+    },
+    "cost_estimate_request": {
+      "$ref": "#/$defs/CostEstimateRequest"
+    },
+    "cost_estimate_response": {
+      "$ref": "#/$defs/CostEstimateResponse"
+    },
+    "event": {
+      "$ref": "#/$defs/EventEnvelope"
+    },
+    "image_value": {
+      "$ref": "#/$defs/ImageValue"
+    },
+    "ingest_job": {
+      "$ref": "#/$defs/IngestJob"
+    },
+    "key_validation_request": {
+      "$ref": "#/$defs/KeyValidationRequest"
+    },
+    "key_validation_response": {
+      "$ref": "#/$defs/KeyValidationResponse"
+    },
+    "render_request": {
+      "$ref": "#/$defs/RenderRequest"
+    },
+    "render_response": {
+      "$ref": "#/$defs/RenderResponse"
+    },
+    "table_value": {
+      "$ref": "#/$defs/TableValue"
+    },
+    "template": {
+      "$ref": "#/$defs/LabTemplate"
+    }
+  },
+  "required": [
+    "template",
+    "ingest_job",
+    "event",
+    "render_request",
+    "render_response",
+    "key_validation_request",
+    "key_validation_response",
+    "cost_estimate_request",
+    "cost_estimate_response",
+    "table_value",
+    "choice_value",
+    "image_value"
+  ],
+  "title": "ContractRoot",
+  "type": "object"
+}

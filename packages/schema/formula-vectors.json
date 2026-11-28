@@ -1,0 +1,67 @@
+{
+  "description": "Conformance vectors for the Stepwise formula language. Both services/engine (Python) and apps/web (TypeScript) must pass every case.",
+  "env": {
+    "numbers": {
+      "s1_mass": 0.5104,
+      "s1_molar_mass": 204.22,
+      "s2_accepted": 9.81,
+      "s2_measured": 9.6,
+      "s3_zero": 0,
+      "s3_neg": -4
+    },
+    "tables": {
+      "s2_data": {
+        "trial_1": { "initial": 0.5, "final": 25.3, "volume": 24.8 },
+        "trial_2": { "initial": 1.1, "final": 25.75, "volume": 24.65 },
+        "trial_3": { "initial": 0.2, "final": 24.95 }
+      }
+    }
+  },
+  "cases": [
+    { "formula": "1 + 2 * 3", "result": 7 },
+    { "formula": "(1 + 2) * 3", "result": 9 },
+    { "formula": "2 ^ 3 ^ 2", "result": 512 },
+    { "formula": "-2 ^ 2", "result": -4 },
+    { "formula": "10 / 4", "result": 2.5 },
+    { "formula": "1.5e2 + .5", "result": 150.5 },
+    { "formula": "s1_mass / s1_molar_mass", "result": 0.0024992654980903926 },
+    { "formula": "(s2_measured - s2_accepted) / s2_accepted * 100", "result": -2.140672782874623 },
+    { "formula": "abs(s3_neg)", "result": 4 },
+    { "formula": "sqrt(16)", "result": 4 },
+    { "formula": "round(2.675, 2)", "result": 2.68 },
+    { "formula": "round(-2.5)", "result": -3 },
+    { "formula": "round(1234.5678, 1)", "result": 1234.6 },
+    { "formula": "pi * 2", "result": 6.283185307179586 },
+    { "formula": "ln(e)", "result": 1 },
+    { "formula": "log10(1000)", "result": 3 },
+    { "formula": "exp(0)", "result": 1 },
+    { "formula": "pow(2, 10)", "result": 1024 },
+    { "formula": "mean(s2_data[*][volume])", "result": 24.725 },
+    { "formula": "sum(s2_data[*][initial])", "result": 1.8 },
+    { "formula": "min(s2_data[*][final], 30)", "result": 24.95 },
+    { "formula": "max(1, 2, 3)", "result": 3 },
+    { "formula": "count(s2_data[*][volume])", "result": 2 },
+    { "formula": "stdev(2, 4, 4, 4, 5, 5, 7, 9)", "result": 2.138089935299395 },
+    { "formula": "s2_data[trial_1][final] - s2_data[trial_1][initial]", "result": 24.8 },
+    { "formula": "$final - $initial", "row": { "initial": 0.2, "final": 24.95 }, "result": 24.75 },
+    { "formula": "1 / s3_zero", "error": "Division by zero." },
+    { "formula": "sqrt(s3_neg)", "error": "Square root of a negative number." },
+    { "formula": "ln(0)", "error": "Logarithm of a non-positive number." },
+    { "formula": "s9_missing + 1", "error": "Enter a value for s9_missing first." },
+    {
+      "formula": "s2_data[trial_3][volume]",
+      "error": "Enter s2_data row trial_3, column volume first."
+    },
+    { "formula": "stdev(1)", "error": "Standard deviation needs at least two values." },
+    { "formula": "mean()", "error": "mean() needs at least one value." },
+    {
+      "formula": "s2_data[*][volume] + 1",
+      "error": "A list of values was used where a single number is needed."
+    },
+    { "formula": "1 +", "error": "Formula ended unexpectedly." },
+    { "formula": "foo(1)", "error": "Unknown function 'foo'." },
+    { "formula": "1 # 2", "error": "Unexpected character at position 2: '#'" },
+    { "formula": "(1 + 2", "error": "Formula ended unexpectedly." },
+    { "formula": "1 2", "error": "Unexpected '2'." }
+  ]
+}

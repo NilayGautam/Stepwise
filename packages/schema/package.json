@@ -1,0 +1,20 @@
+{
+  "name": "@stepwise/schema",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TypeScript types generated from the engine's Lab Schema (services/engine/src/stepwise_engine/schema.py).",
+  "exports": {
+    ".": "./src/index.ts",
+    "./formula-vectors.json": "./formula-vectors.json"
+  },
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "check": "node scripts/generate.mjs --check",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "json-schema-to-typescript": "^16.0.0",
+    "typescript": "^6.0.3"
+  }
+}

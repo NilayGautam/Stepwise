@@ -1,0 +1,47 @@
+[
+  {
+    "file": "chem-titration.docx",
+    "expected": {
+      "blank": 5,
+      "lines": 1,
+      "checkbox": 3,
+      "content_control": 1,
+      "empty_cell": 12,
+      "empty_paragraph": 1
+    }
+  },
+  {
+    "file": "physics-pendulum.pdf",
+    "expected": {
+      "blank": 2,
+      "empty_cell": 6,
+      "checkbox": 2,
+      "box": 1,
+      "lines": 1
+    }
+  },
+  {
+    "file": "bio-enzyme-fillable.pdf",
+    "expected": {
+      "form_field": 8
+    }
+  },
+  {
+    "file": "chem-flame-tests.pdf",
+    "expected": {
+      "blank": 3,
+      "box": 2,
+      "lines": 1
+    }
+  },
+  {
+    "file": "physics-pendulum-scanned.pdf",
+    "expected": {
+      "blank": 2,
+      "empty_cell": 6,
+      "checkbox": 2,
+      "box": 1,
+      "lines": 1
+    }
+  }
+]

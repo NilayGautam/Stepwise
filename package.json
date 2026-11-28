@@ -1,0 +1,24 @@
+{
+  "name": "stepwise",
+  "private": true,
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "schema": "pnpm --filter @stepwise/schema generate",
+    "setup:dev": "node scripts/setup-dev.mjs"
+  },
+  "devDependencies": {
+    "azurite": "^3.38.0",
+    "prettier": "^3.6.2",
+    "turbo": "^2.11.13"
+  }
+}

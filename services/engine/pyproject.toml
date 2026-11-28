@@ -1,0 +1,67 @@
+[project]
+name = "stepwise-engine"
+version = "0.1.0"
+description = "Stepwise Document Engine: lab manual ingest, understanding, and write-back"
+requires-python = ">=3.13"
+dependencies = [
+    "anthropic>=2.14.0",
+    "azure-identity>=1.27.0",
+    "azure-keyvault-keys>=4.12.0",
+    "azure-storage-blob>=12.31.1",
+    "azure-storage-queue>=12.18.1",
+    "cryptography>=50.0.2",
+    "fastapi>=0.165.0",
+    "httpx2>=2.16.2",
+    "lxml>=6.2.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.3",
+    "pymupdf>=2.2",
+    "python-docx>=1.2.0",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[project.scripts]
+stepwise-engine = "stepwise_engine.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+    "types-lxml>=2026.2.16",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PL", "N", "S", "C4", "PT", "RET", "ARG"]
+ignore = ["RUF005", "PLR0913", "PLR0917", "PLR2004", "PLR0911", "PLR0912", "PLR0915", "S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "PLR", "ARG"]
+
+[tool.pyright]
+include = ["src", "tests", "scripts"]
+typeCheckingMode = "strict"
+pythonVersion = "3.13"
+reportMissingTypeStubs = false
+reportUnknownMemberType = false
+reportUnknownVariableType = false
+reportUnknownArgumentType = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q --strict-markers"
+filterwarnings = [
+    "error",
+    # PyMuPDF's SWIG bindings trigger this on import under Python 3.13; not our code.
+    "ignore:builtin type (SwigPyPacked|SwigPyObject|swigvarlink) has no __module__ attribute:DeprecationWarning",
+]
+markers = ["libreoffice: requires a local LibreOffice installation", "live_llm: calls a real model API"]

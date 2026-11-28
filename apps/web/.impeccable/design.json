@@ -1,0 +1,791 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T03:25:38+00:00",
+  "title": "Design System: Stepwise",
+  "extensions": {
+    "colorMeta": {
+      "highlighter-yellow": {
+        "role": "primary",
+        "displayName": "Highlighter Yellow",
+        "canonical": "#f6ec2e",
+        "darkMode": "#f2e72b",
+        "cssVar": "--hl",
+        "tonalRamp": [
+          "oklch(15% 0.051 106.3)",
+          "oklch(26% 0.089 106.3)",
+          "oklch(37% 0.126 106.3)",
+          "oklch(48% 0.164 106.3)",
+          "oklch(60% 0.170 106.3)",
+          "oklch(72% 0.130 106.3)",
+          "oklch(84% 0.089 106.3)",
+          "oklch(95% 0.051 106.3)"
+        ]
+      },
+      "highlighter-yellow-hover": {
+        "role": "primary",
+        "displayName": "Highlighter Yellow, Pressed Harder",
+        "canonical": "#ebe01a",
+        "darkMode": "#fff35a",
+        "cssVar": "--hl-hover",
+        "tonalRamp": [
+          "oklch(15% 0.051 105.9)",
+          "oklch(26% 0.088 105.9)",
+          "oklch(37% 0.125 105.9)",
+          "oklch(48% 0.162 105.9)",
+          "oklch(60% 0.168 105.9)",
+          "oklch(72% 0.128 105.9)",
+          "oklch(84% 0.088 105.9)",
+          "oklch(95% 0.051 105.9)"
+        ]
+      },
+      "highlighter-yellow-soft": {
+        "role": "primary",
+        "displayName": "Yellow Bleed-Through",
+        "canonical": "#fcf8b8",
+        "darkMode": "#3a3712",
+        "cssVar": "--hl-soft",
+        "tonalRamp": [
+          "oklch(15% 0.022 104.8)",
+          "oklch(26% 0.039 104.8)",
+          "oklch(37% 0.055 104.8)",
+          "oklch(48% 0.071 104.8)",
+          "oklch(60% 0.074 104.8)",
+          "oklch(72% 0.056 104.8)",
+          "oklch(84% 0.039 104.8)",
+          "oklch(95% 0.022 104.8)"
+        ]
+      },
+      "highlighter-pink": {
+        "role": "secondary",
+        "displayName": "Highlighter Pink",
+        "canonical": "#ff6aa6",
+        "darkMode": "#ff74ad",
+        "cssVar": "--pink",
+        "tonalRamp": [
+          "oklch(15% 0.052 357.8)",
+          "oklch(26% 0.090 357.8)",
+          "oklch(37% 0.128 357.8)",
+          "oklch(48% 0.166 357.8)",
+          "oklch(60% 0.172 357.8)",
+          "oklch(72% 0.131 357.8)",
+          "oklch(84% 0.090 357.8)",
+          "oklch(95% 0.052 357.8)"
+        ]
+      },
+      "highlighter-pink-soft": {
+        "role": "secondary",
+        "displayName": "Pink Bleed-Through",
+        "canonical": "#ffe0ed",
+        "darkMode": "#3d1527",
+        "cssVar": "--pink-soft",
+        "tonalRamp": [
+          "oklch(15% 0.010 350.6)",
+          "oklch(26% 0.018 350.6)",
+          "oklch(37% 0.026 350.6)",
+          "oklch(48% 0.033 350.6)",
+          "oklch(60% 0.035 350.6)",
+          "oklch(72% 0.026 350.6)",
+          "oklch(84% 0.018 350.6)",
+          "oklch(95% 0.010 350.6)"
+        ]
+      },
+      "highlighter-pink-ink": {
+        "role": "secondary",
+        "displayName": "Caution Magenta Ink",
+        "canonical": "#a3004a",
+        "darkMode": "#ff9cc5",
+        "cssVar": "--pink-ink",
+        "tonalRamp": [
+          "oklch(15% 0.050 5.0)",
+          "oklch(26% 0.087 5.0)",
+          "oklch(37% 0.124 5.0)",
+          "oklch(48% 0.161 5.0)",
+          "oklch(60% 0.168 5.0)",
+          "oklch(72% 0.128 5.0)",
+          "oklch(84% 0.087 5.0)",
+          "oklch(95% 0.050 5.0)"
+        ]
+      },
+      "ballpoint-blue": {
+        "role": "tertiary",
+        "displayName": "Ballpoint Blue",
+        "canonical": "#1f3fcf",
+        "darkMode": "#93a6ff",
+        "cssVar": "--pen",
+        "tonalRamp": [
+          "oklch(15% 0.061 266.4)",
+          "oklch(26% 0.105 266.4)",
+          "oklch(37% 0.149 266.4)",
+          "oklch(48% 0.194 266.4)",
+          "oklch(60% 0.202 266.4)",
+          "oklch(72% 0.153 266.4)",
+          "oklch(84% 0.105 266.4)",
+          "oklch(95% 0.061 266.4)"
+        ]
+      },
+      "ballpoint-blue-hover": {
+        "role": "tertiary",
+        "displayName": "Ballpoint Blue, Fresh",
+        "canonical": "#1832a8",
+        "darkMode": "#b3c0ff",
+        "cssVar": "--pen-hover",
+        "tonalRamp": [
+          "oklch(15% 0.052 266.5)",
+          "oklch(26% 0.090 266.5)",
+          "oklch(37% 0.127 266.5)",
+          "oklch(48% 0.165 266.5)",
+          "oklch(60% 0.172 266.5)",
+          "oklch(72% 0.131 266.5)",
+          "oklch(84% 0.090 266.5)",
+          "oklch(95% 0.052 266.5)"
+        ]
+      },
+      "ballpoint-blue-soft": {
+        "role": "tertiary",
+        "displayName": "Blue Ink Wash",
+        "canonical": "#e7ebfc",
+        "darkMode": "#1c2346",
+        "cssVar": "--pen-soft",
+        "tonalRamp": [
+          "oklch(15% 0.006 275.4)",
+          "oklch(26% 0.011 275.4)",
+          "oklch(37% 0.016 275.4)",
+          "oklch(48% 0.020 275.4)",
+          "oklch(60% 0.021 275.4)",
+          "oklch(72% 0.016 275.4)",
+          "oklch(84% 0.011 275.4)",
+          "oklch(95% 0.006 275.4)"
+        ]
+      },
+      "copy-paper": {
+        "role": "neutral",
+        "displayName": "Copy Paper",
+        "canonical": "#ffffff",
+        "darkMode": "#131313",
+        "cssVar": "--paper",
+        "tonalRamp": [
+          "oklch(15% 0.000 89.9)",
+          "oklch(26% 0.000 89.9)",
+          "oklch(37% 0.000 89.9)",
+          "oklch(48% 0.000 89.9)",
+          "oklch(60% 0.000 89.9)",
+          "oklch(72% 0.000 89.9)",
+          "oklch(84% 0.000 89.9)",
+          "oklch(95% 0.000 89.9)"
+        ]
+      },
+      "surface-sunken": {
+        "role": "neutral",
+        "displayName": "Sunken Toner",
+        "canonical": "#f2f2f1",
+        "darkMode": "#0e0e0e",
+        "cssVar": "--surface-sunken",
+        "tonalRamp": [
+          "oklch(15% 0.000 106.4)",
+          "oklch(26% 0.001 106.4)",
+          "oklch(37% 0.001 106.4)",
+          "oklch(48% 0.001 106.4)",
+          "oklch(60% 0.001 106.4)",
+          "oklch(72% 0.001 106.4)",
+          "oklch(84% 0.001 106.4)",
+          "oklch(95% 0.000 106.4)"
+        ]
+      },
+      "toner-rule": {
+        "role": "neutral",
+        "displayName": "Toner Rule",
+        "canonical": "#dcdcda",
+        "darkMode": "#2f2f2f",
+        "cssVar": "--line",
+        "tonalRamp": [
+          "oklch(15% 0.001 106.5)",
+          "oklch(26% 0.001 106.5)",
+          "oklch(37% 0.002 106.5)",
+          "oklch(48% 0.002 106.5)",
+          "oklch(60% 0.002 106.5)",
+          "oklch(72% 0.002 106.5)",
+          "oklch(84% 0.001 106.5)",
+          "oklch(95% 0.001 106.5)"
+        ]
+      },
+      "toner-rule-strong": {
+        "role": "neutral",
+        "displayName": "Strong Toner Rule",
+        "canonical": "#a9a9a6",
+        "darkMode": "#4f4f4f",
+        "cssVar": "--line-strong",
+        "tonalRamp": [
+          "oklch(15% 0.001 106.5)",
+          "oklch(26% 0.002 106.5)",
+          "oklch(37% 0.003 106.5)",
+          "oklch(48% 0.004 106.5)",
+          "oklch(60% 0.004 106.5)",
+          "oklch(72% 0.003 106.5)",
+          "oklch(84% 0.002 106.5)",
+          "oklch(95% 0.001 106.5)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#141414",
+        "darkMode": "#f1f1ef",
+        "cssVar": "--ink",
+        "tonalRamp": [
+          "oklch(15% 0.000 89.9)",
+          "oklch(26% 0.000 89.9)",
+          "oklch(37% 0.000 89.9)",
+          "oklch(48% 0.000 89.9)",
+          "oklch(60% 0.000 89.9)",
+          "oklch(72% 0.000 89.9)",
+          "oklch(84% 0.000 89.9)",
+          "oklch(95% 0.000 89.9)"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#4f4f4d",
+        "darkMode": "#b6b6b3",
+        "cssVar": "--ink-muted",
+        "tonalRamp": [
+          "oklch(15% 0.001 106.5)",
+          "oklch(26% 0.002 106.5)",
+          "oklch(37% 0.002 106.5)",
+          "oklch(48% 0.003 106.5)",
+          "oklch(60% 0.003 106.5)",
+          "oklch(72% 0.002 106.5)",
+          "oklch(84% 0.002 106.5)",
+          "oklch(95% 0.001 106.5)"
+        ]
+      },
+      "ink-faint": {
+        "role": "neutral",
+        "displayName": "Faint Ink",
+        "canonical": "#6e6e6b",
+        "darkMode": "#8f8f8c",
+        "cssVar": "--ink-faint",
+        "tonalRamp": [
+          "oklch(15% 0.001 106.6)",
+          "oklch(26% 0.002 106.6)",
+          "oklch(37% 0.003 106.6)",
+          "oklch(48% 0.004 106.6)",
+          "oklch(60% 0.004 106.6)",
+          "oklch(72% 0.003 106.6)",
+          "oklch(84% 0.002 106.6)",
+          "oklch(95% 0.001 106.6)"
+        ]
+      },
+      "toner-gray": {
+        "role": "neutral",
+        "displayName": "Toner Gray",
+        "canonical": "#8a8a87",
+        "darkMode": "#777774",
+        "cssVar": "--toner",
+        "tonalRamp": [
+          "oklch(15% 0.001 106.5)",
+          "oklch(26% 0.002 106.5)",
+          "oklch(37% 0.003 106.5)",
+          "oklch(48% 0.004 106.5)",
+          "oklch(60% 0.004 106.5)",
+          "oklch(72% 0.003 106.5)",
+          "oklch(84% 0.002 106.5)",
+          "oklch(95% 0.001 106.5)"
+        ]
+      },
+      "gutter-band": {
+        "role": "neutral",
+        "displayName": "Gutter Band",
+        "canonical": "#262626",
+        "darkMode": "#000000",
+        "cssVar": "--gutter",
+        "tonalRamp": [
+          "oklch(15% 0.000 89.9)",
+          "oklch(26% 0.000 89.9)",
+          "oklch(37% 0.000 89.9)",
+          "oklch(48% 0.000 89.9)",
+          "oklch(60% 0.000 89.9)",
+          "oklch(72% 0.000 89.9)",
+          "oklch(84% 0.000 89.9)",
+          "oklch(95% 0.000 89.9)"
+        ]
+      },
+      "success": {
+        "role": "status",
+        "displayName": "Pass Green",
+        "canonical": "#137a3c",
+        "darkMode": "#5fd38c",
+        "cssVar": "--success",
+        "tonalRamp": [
+          "oklch(15% 0.036 150.8)",
+          "oklch(26% 0.062 150.8)",
+          "oklch(37% 0.088 150.8)",
+          "oklch(48% 0.114 150.8)",
+          "oklch(60% 0.119 150.8)",
+          "oklch(72% 0.090 150.8)",
+          "oklch(84% 0.062 150.8)",
+          "oklch(95% 0.036 150.8)"
+        ]
+      },
+      "success-soft": {
+        "role": "status",
+        "displayName": "Pass Green Wash",
+        "canonical": "#dcf5e4",
+        "darkMode": "#11301d",
+        "cssVar": "--success-soft",
+        "tonalRamp": [
+          "oklch(15% 0.009 156.0)",
+          "oklch(26% 0.016 156.0)",
+          "oklch(37% 0.023 156.0)",
+          "oklch(48% 0.030 156.0)",
+          "oklch(60% 0.031 156.0)",
+          "oklch(72% 0.024 156.0)",
+          "oklch(84% 0.016 156.0)",
+          "oklch(95% 0.009 156.0)"
+        ]
+      },
+      "danger": {
+        "role": "status",
+        "displayName": "Correction Red",
+        "canonical": "#c0231b",
+        "darkMode": "#ff8a80",
+        "cssVar": "--danger",
+        "tonalRamp": [
+          "oklch(15% 0.053 28.9)",
+          "oklch(26% 0.091 28.9)",
+          "oklch(37% 0.130 28.9)",
+          "oklch(48% 0.168 28.9)",
+          "oklch(60% 0.175 28.9)",
+          "oklch(72% 0.133 28.9)",
+          "oklch(84% 0.091 28.9)",
+          "oklch(95% 0.053 28.9)"
+        ]
+      },
+      "danger-soft": {
+        "role": "status",
+        "displayName": "Correction Red Wash",
+        "canonical": "#fde7e5",
+        "darkMode": "#3b1512",
+        "cssVar": "--danger-soft",
+        "tonalRamp": [
+          "oklch(15% 0.007 23.8)",
+          "oklch(26% 0.011 23.8)",
+          "oklch(37% 0.016 23.8)",
+          "oklch(48% 0.021 23.8)",
+          "oklch(60% 0.022 23.8)",
+          "oklch(72% 0.017 23.8)",
+          "oklch(84% 0.011 23.8)",
+          "oklch(95% 0.007 23.8)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "cssVar": "--text-display",
+        "purpose": "Landing hero headline from 1280px."
+      },
+      "display-md": {
+        "displayName": "Display Medium",
+        "cssVar": "--text-display-md",
+        "purpose": "Landing hero headline from 640px."
+      },
+      "display-sm": {
+        "displayName": "Display Small",
+        "cssVar": "--text-display-sm",
+        "purpose": "Closing call-to-action headline from 640px."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "cssVar": "--text-headline",
+        "purpose": "Landing section heads from 640px; hero headline on phones."
+      },
+      "page": {
+        "displayName": "Page",
+        "cssVar": "--text-page",
+        "purpose": "Section heads on phones; runner step title from 640px."
+      },
+      "heading": {
+        "displayName": "Heading",
+        "cssVar": "--text-heading",
+        "purpose": "Runner step title on phones and end-of-lab states."
+      },
+      "title-lg": {
+        "displayName": "Title Large",
+        "cssVar": "--text-title-lg",
+        "purpose": "Dialog titles and landing definition terms."
+      },
+      "title": {
+        "displayName": "Title",
+        "cssVar": "--text-title",
+        "purpose": "Lab card names and the step list header."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "cssVar": "--text-lead",
+        "purpose": "Subcopy, step details, answers in blanks, safety notes, the wordmark; email wordmark."
+      },
+      "body": {
+        "displayName": "Body",
+        "cssVar": "--text-body",
+        "purpose": "Interface copy, option text, quoted source passages; email message."
+      },
+      "small": {
+        "displayName": "Small",
+        "cssVar": "--text-small",
+        "purpose": "Step list rows, button text, option labels; email action."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "cssVar": "--text-caption",
+        "purpose": "Metadata, field help, secondary links, guest bar; email footer."
+      },
+      "micro": {
+        "displayName": "Micro",
+        "cssVar": "--text-micro",
+        "purpose": "Mono counts, file format tags, tabular readouts."
+      },
+      "manual": {
+        "displayName": "Manual",
+        "purpose": "The manual's own words in Tinos, at body or lead size."
+      }
+    },
+    "typeScale": [
+      {
+        "name": "micro",
+        "value": "11px"
+      },
+      {
+        "name": "caption",
+        "value": "13px"
+      },
+      {
+        "name": "small",
+        "value": "14px"
+      },
+      {
+        "name": "body",
+        "value": "15px"
+      },
+      {
+        "name": "lead",
+        "value": "17px"
+      },
+      {
+        "name": "title",
+        "value": "20px"
+      },
+      {
+        "name": "title-lg",
+        "value": "24px"
+      },
+      {
+        "name": "heading",
+        "value": "32px"
+      },
+      {
+        "name": "page",
+        "value": "40px"
+      },
+      {
+        "name": "headline",
+        "value": "52px"
+      },
+      {
+        "name": "display-sm",
+        "value": "64px"
+      },
+      {
+        "name": "display-md",
+        "value": "76px"
+      },
+      {
+        "name": "display",
+        "value": "88px"
+      }
+    ],
+    "email": {
+      "source": "src/server/email.ts",
+      "note": "Inline styles, no CSS variables; values mirror the web scale.",
+      "fontSizes": {
+        "wordmark": "17px (lead)",
+        "message": "15px (body)",
+        "action": "14px (small)",
+        "footer": "13px (caption)"
+      },
+      "borderRadius": "2px (rounded.sm)",
+      "fontFamily": "ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif"
+    },
+    "shadows": [
+      {
+        "name": "none",
+        "value": "none",
+        "purpose": "Every shadow token is none and no component sets a shadow; surfaces separate by toner rules."
+      }
+    ],
+    "borders": [
+      {
+        "name": "toner-rule",
+        "value": "1px solid var(--line)",
+        "purpose": "Row dividers and card footers."
+      },
+      {
+        "name": "toner-rule-strong",
+        "value": "1px solid var(--line-strong)",
+        "purpose": "Card, input, secondary button, and copied page borders."
+      },
+      {
+        "name": "ink-rule",
+        "value": "2px solid var(--ink)",
+        "purpose": "Weighted section break above a step's fields and above the phone action bar."
+      },
+      {
+        "name": "inverse-ink",
+        "value": "background var(--ink); color var(--paper)",
+        "purpose": "Drop targets, the move dialog destination, tooltips, guest bar."
+      },
+      {
+        "name": "blank-rule",
+        "value": "1.5px solid var(--ink)",
+        "purpose": "The underline of an answer blank."
+      },
+      {
+        "name": "selected-option",
+        "value": "1px solid var(--ink) on var(--surface-sunken)",
+        "purpose": "A selected choice outside the runner, such as the API provider."
+      }
+    ],
+    "highlighterMark": {
+      "background": "var(--hl)",
+      "color": "var(--hl-ink)",
+      "padding": "0 0.12em",
+      "margin": "0 -0.04em",
+      "borderRadius": "0.06em 0.16em 0.08em 0.14em",
+      "boxDecorationBreak": "clone"
+    },
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Highlighter strokes, dialog entry, slide-ups."
+      },
+      {
+        "name": "stroke",
+        "value": "700ms ease-out-expo, background-size 0% to 100%, staggered 380ms from 500ms",
+        "purpose": "The ordered highlighter swipe on copied pages; the only entry animation on the landing page."
+      },
+      {
+        "name": "fade-in",
+        "value": "140ms ease-out",
+        "purpose": "Scrims and inline reveals."
+      },
+      {
+        "name": "pop-in",
+        "value": "160ms ease-out-expo, rise 3px",
+        "purpose": "Dialogs and menus."
+      },
+      {
+        "name": "slide-up",
+        "value": "200ms ease-out-expo, rise 6px",
+        "purpose": "Content arriving in place."
+      },
+      {
+        "name": "state",
+        "value": "100ms",
+        "purpose": "Color and border transitions on buttons, inputs, cards; press moves 1px down."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "All animation and transition durations collapse under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one thing to do now, as a highlighter block.",
+      "html": "<button class=\"ds-btn-primary\">Done, next step <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:0;border-radius:2px;background:var(--hl,#f6ec2e);color:var(--hl-ink,#141414);font:600 14px/1 Archivo,ui-sans-serif,system-ui,sans-serif;cursor:pointer;transition:background-color 100ms}.ds-btn-primary:hover{background:var(--hl-hover,#ebe01a)}.ds-btn-primary:active{transform:translateY(1px)}.ds-btn-primary:focus-visible{outline:2px solid var(--pen,#1f3fcf);outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Back, cancel, and other actions that are not the next step.",
+      "html": "<button class=\"ds-btn-secondary\">Back</button>",
+      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;height:40px;padding:0 16px;border:1px solid var(--line-strong,#a9a9a6);border-radius:2px;background:var(--surface,#fff);color:var(--ink,#141414);font:600 14px/1 Archivo,ui-sans-serif,system-ui,sans-serif;cursor:pointer;transition:background-color 100ms,border-color 100ms}.ds-btn-secondary:hover{border-color:var(--ink,#141414);background:var(--surface-sunken,#f2f2f1)}.ds-btn-secondary:active{transform:translateY(1px)}.ds-btn-secondary:focus-visible{outline:2px solid var(--pen,#1f3fcf);outline-offset:2px}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Quiet toolbar and menu actions.",
+      "html": "<button class=\"ds-btn-ghost\">Rename</button>",
+      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;height:40px;padding:0 16px;border:0;border-radius:2px;background:transparent;color:var(--ink-muted,#4f4f4d);font:600 14px/1 Archivo,ui-sans-serif,system-ui,sans-serif;cursor:pointer;transition:background-color 100ms,color 100ms}.ds-btn-ghost:hover{background:var(--surface-sunken,#f2f2f1);color:var(--ink,#141414)}.ds-btn-ghost:focus-visible{outline:2px solid var(--pen,#1f3fcf);outline-offset:2px}"
+    },
+    {
+      "name": "Answer Blank",
+      "kind": "input",
+      "refersTo": "input-blank",
+      "description": "The manual's blank: an ink underline with the student's answer in ballpoint blue.",
+      "html": "<label class=\"ds-blank-label\">Mass of KHP<span class=\"ds-blank-wrap\"><input class=\"ds-blank\" value=\"0.5012\"><span class=\"ds-blank-unit\">g</span></span></label>",
+      "css": ".ds-blank-label{display:grid;gap:10px;font:600 15px/1.3 Archivo,ui-sans-serif,sans-serif;color:var(--ink,#141414);max-width:320px}.ds-blank-wrap{position:relative}.ds-blank{width:100%;height:44px;padding:0 64px 0 4px;border:0;border-bottom:1.5px solid var(--ink,#141414);border-radius:0;background:transparent;color:var(--pen,#1f3fcf);font:400 17px/1 'Geist Mono',ui-monospace,monospace;transition:border-color 100ms,background-color 100ms}.ds-blank:hover{background:var(--surface-sunken,#f2f2f1)}.ds-blank:focus-visible{outline:none;border-color:var(--pen,#1f3fcf);background:color-mix(in srgb,var(--pen-soft,#e7ebfc) 60%,transparent)}.ds-blank-unit{position:absolute;right:8px;top:50%;transform:translateY(-50%);font:400 15px Archivo,sans-serif;color:var(--ink-muted,#4f4f4d)}"
+    },
+    {
+      "name": "Boxed Input",
+      "kind": "input",
+      "refersTo": "input-boxed",
+      "description": "Interface fields outside the runner: settings, search, room codes.",
+      "html": "<input class=\"ds-input\" placeholder=\"Folder name\">",
+      "css": ".ds-input{width:100%;max-width:320px;height:40px;padding:0 12px;border:1px solid var(--line-strong,#a9a9a6);border-radius:2px;background:var(--surface,#fff);color:var(--ink,#141414);font:400 15px Archivo,ui-sans-serif,sans-serif;transition:border-color 100ms,box-shadow 100ms}.ds-input::placeholder{color:var(--ink-faint,#6e6e6b)}.ds-input:hover{border-color:var(--ink,#141414)}.ds-input:focus-visible{outline:none;border-color:var(--pen,#1f3fcf);box-shadow:0 0 0 2px color-mix(in srgb,var(--pen,#1f3fcf) 25%,transparent)}"
+    },
+    {
+      "name": "Badges",
+      "kind": "chip",
+      "refersTo": "badge-neutral",
+      "description": "Lab status tags: under-way statuses are neutral; finished is green; failed is red; caution is pink.",
+      "html": "<span class=\"ds-badge ds-badge-neutral\">In progress</span> <span class=\"ds-badge ds-badge-green\">Finished</span> <span class=\"ds-badge ds-badge-red\">Failed</span> <span class=\"ds-badge ds-badge-pink\">Check 2 fields</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:1px;font:600 13px/1 Archivo,ui-sans-serif,sans-serif}.ds-badge-neutral{border:1px solid var(--line-strong,#a9a9a6);color:var(--ink-muted,#4f4f4d)}.ds-badge-red{background:var(--danger-soft,#fde7e5);color:var(--danger,#c0231b)}.ds-badge-green{background:var(--success-soft,#dcf5e4);color:var(--success,#137a3c)}.ds-badge-pink{background:var(--pink-soft,#ffe0ed);color:var(--pink-ink,#a3004a)}"
+    },
+    {
+      "name": "Choice Answer",
+      "kind": "custom",
+      "refersTo": "choice-answer-selected",
+      "description": "A runner choice question; the chosen option is the student's answer, in ballpoint blue.",
+      "html": "<div class=\"ds-choices\" role=\"radiogroup\"><button class=\"ds-choice\" role=\"radio\" aria-checked=\"true\"><span class=\"ds-radio\"><span></span></span>Yes</button><button class=\"ds-choice\" role=\"radio\" aria-checked=\"false\"><span class=\"ds-radio\"></span>No</button></div>",
+      "css": ".ds-choices{display:grid;gap:8px;grid-template-columns:1fr 1fr;max-width:480px}.ds-choice{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 14px;border:1px solid var(--line-strong,#a9a9a6);border-radius:1px;background:var(--surface,#fff);color:var(--ink,#141414);font:400 15px Archivo,sans-serif;text-align:left;cursor:pointer;transition:border-color 100ms,background-color 100ms}.ds-choice:hover{border-color:var(--ink,#141414)}.ds-choice:focus-visible{outline:2px solid var(--pen,#1f3fcf);outline-offset:2px}.ds-choice[aria-checked=true]{border-color:var(--pen,#1f3fcf);background:var(--pen-soft,#e7ebfc)}.ds-radio{display:grid;place-items:center;width:20px;height:20px;border:1px solid var(--ink,#141414);border-radius:50%;background:var(--surface,#fff)}.ds-choice[aria-checked=true] .ds-radio{border-color:var(--pen,#1f3fcf)}.ds-radio span{width:10px;height:10px;border-radius:50%;background:var(--pen,#1f3fcf)}"
+    },
+    {
+      "name": "Lab Card",
+      "kind": "card",
+      "refersTo": "card-lab",
+      "description": "A Locker card whose name carries a highlighter stroke as long as the share of steps done.",
+      "html": "<a class=\"ds-card\" href=\"#\"><span class=\"ds-card-top\"><span class=\"ds-badge-n2\">In progress</span><span class=\"ds-card-fmt\">DOCX</span></span><span class=\"ds-card-name\"><span style=\"background-size:43% 100%\">Lab 4: Acid-Base Titration</span></span><span class=\"ds-card-foot\"><span>6 of 14 steps</span><span>2h ago</span></span></a>",
+      "css": ".ds-card{display:block;width:280px;padding:16px;border:1px solid var(--line-strong,#a9a9a6);border-radius:2px;background:var(--surface,#fff);color:var(--ink,#141414);text-decoration:none;transition:border-color 100ms}.ds-card:hover{border-color:var(--ink,#141414)}.ds-card:focus-visible{outline:2px solid var(--pen,#1f3fcf);outline-offset:-2px}.ds-card-top{display:flex;justify-content:space-between;align-items:center}.ds-badge-n2{height:24px;display:inline-flex;align-items:center;padding:0 8px;border-radius:1px;border:1px solid var(--line-strong,#a9a9a6);color:var(--ink-muted,#4f4f4d);font:600 13px Archivo,sans-serif}.ds-card-fmt{font:400 11px 'Geist Mono',monospace;letter-spacing:.05em;color:var(--ink-faint,#6e6e6b)}.ds-card-name{display:block;margin-top:16px;min-height:60px;font:800 20px/1.15 Archivo,sans-serif;font-stretch:108%;letter-spacing:-.035em}.ds-card-name span{background-image:linear-gradient(var(--hl,#f6ec2e),var(--hl,#f6ec2e));background-repeat:no-repeat;box-decoration-break:clone;-webkit-box-decoration-break:clone}.ds-card-foot{display:flex;justify-content:space-between;margin-top:20px;padding-top:12px;border-top:1px solid var(--line,#dcdcda);font:400 13px Archivo,sans-serif;color:var(--ink-muted,#4f4f4d)}"
+    },
+    {
+      "name": "Copied Page",
+      "kind": "custom",
+      "refersTo": "copy-paper",
+      "description": "A photocopied manual excerpt: skewed white stock, gutter band, toner-gray Tinos, highlighter strokes on what to do.",
+      "html": "<div class=\"ds-copied\"><div class=\"ds-copied-gutter\"></div><p class=\"ds-copied-text\"><b>Procedure</b><br>Obtain about 100 mL of NaOH in a clean, dry beaker. <mark class=\"ds-stroke\">Rinse the burette twice with 5 mL portions</mark> of the NaOH solution. <mark class=\"ds-stroke ds-stroke-pink\">Sodium hydroxide is corrosive.</mark> Mass of KHP: <span class=\"ds-copied-blank\">0.5012</span> g</p></div>",
+      "css": ".ds-copied{position:relative;max-width:420px;border:1px solid var(--line-strong,#a9a9a6);background:#fff;color:#8a8a87;transform:rotate(-1.5deg)}.ds-copied-gutter{position:absolute;inset:0 auto 0 0;width:20px;background:var(--gutter,#262626)}.ds-copied-text{margin:0;padding:32px 32px 32px 48px;font:400 15px/1.6 Tinos,'Times New Roman',Times,serif}.ds-copied-text b{color:#4f4f4d}.ds-stroke{background-image:linear-gradient(#f6ec2e,#f6ec2e);background-repeat:no-repeat;background-size:100% 100%;color:#141414;padding:0 .12em;margin:0 -.04em;border-radius:.06em .16em .08em .14em;box-decoration-break:clone;-webkit-box-decoration-break:clone;animation:ds-stroke 700ms cubic-bezier(.16,1,.3,1) both}.ds-stroke-pink{background-image:linear-gradient(#ff6aa6,#ff6aa6);animation-delay:380ms}@keyframes ds-stroke{from{background-size:0% 100%}}.ds-copied-blank{display:inline-block;min-width:6em;border-bottom:1px solid #8a8a87;text-align:center;color:#1f3fcf;font:500 .95em Archivo,sans-serif}@media (prefers-reduced-motion:reduce){.ds-stroke{animation:none}}"
+    },
+    {
+      "name": "Safety Note",
+      "kind": "custom",
+      "refersTo": "highlighter-pink",
+      "description": "The manual's caution in Tinos ink under a pink highlighter stroke, with a shield icon; no box.",
+      "html": "<div class=\"ds-safety\"><svg aria-label=\"Safety\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"M12 8v4\"/><path d=\"M12 16h.01\"/></svg><p><span class=\"ds-hl-pink\">Wear safety goggles at all times. Sodium hydroxide is corrosive.</span></p></div>",
+      "css": ".ds-safety{display:flex;gap:12px;max-width:560px}.ds-safety svg{flex-shrink:0;margin-top:4px;color:var(--pink-ink,#a3004a)}.ds-safety p{margin:0;font:400 17px/1.625 Tinos,'Times New Roman',serif;color:var(--ink,#141414)}.ds-hl-pink{background:var(--pink,#ff6aa6);color:#141414;padding:0 .12em;margin:0 -.04em;border-radius:.06em .16em .08em .14em;box-decoration-break:clone;-webkit-box-decoration-break:clone}"
+    },
+    {
+      "name": "Source Excerpt",
+      "kind": "custom",
+      "refersTo": "gutter-band",
+      "description": "The step's source passage quoted in Tinos ink inside a bordered box with a black gutter band; no highlights.",
+      "html": "<blockquote class=\"ds-excerpt\"><span class=\"ds-excerpt-gutter\"></span>Weigh approximately 0.5 g of KHP into a 250 mL Erlenmeyer flask. Record the exact mass.</blockquote>",
+      "css": ".ds-excerpt{position:relative;margin:0;max-width:560px;padding:16px 16px 16px 32px;border:1px solid var(--line-strong,#a9a9a6);background:var(--surface,#fff);font:400 15px/1.625 Tinos,'Times New Roman',serif;color:var(--ink,#141414)}.ds-excerpt-gutter{position:absolute;inset:0 auto 0 0;width:12px;background:var(--gutter,#262626)}"
+    },
+    {
+      "name": "Runner Step List",
+      "kind": "nav",
+      "refersTo": "step-list-item-active",
+      "description": "The runner's step navigation: blue checks for done, a yellow row for now, faint numbers for later.",
+      "html": "<ol class=\"ds-steps\"><li class=\"ds-step ds-step-done\"><span>&#10003;</span>Fill in: Date</li><li class=\"ds-step ds-step-active\" aria-current=\"step\"><span>4</span>Read this section of the manual</li><li class=\"ds-step\"><span>5</span>Weigh about 0.5 g of KHP</li></ol>",
+      "css": ".ds-steps{list-style:none;margin:0;padding:0;display:grid;gap:1px;width:280px}.ds-step{display:flex;gap:10px;padding:8px;border-radius:1px;font:400 14px/1.35 Archivo,sans-serif;color:var(--ink-muted,#4f4f4d);cursor:pointer;transition:background-color 100ms}.ds-step:hover{background:var(--surface-sunken,#f2f2f1)}.ds-step span{width:16px;font:600 11px/1.6 'Geist Mono',monospace;color:var(--ink-faint,#6e6e6b)}.ds-step-done span{color:var(--pen,#1f3fcf);font-size:14px}.ds-step-active,.ds-step-active:hover{background:var(--hl,#f6ec2e);color:#141414;font-weight:600}.ds-step-active span{color:#141414}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Highlighted Course Pack",
+    "overview": "Stepwise is the highlighter laid over a photocopied lab manual.\nThe manual itself is quiet: white copy paper, Times text, 1px toner rules, and the hard dark band a copier leaves along a bound gutter.\nOnly what the student must do is lit in fluorescent ink, and the student's own answers land in ballpoint blue on the manual's blanks.\n\nThe interface is flat, square-cornered, and dense in the way a course pack is dense: ruled lists, tight cards, no ornament between the reader and the next step.\nStepwise speaks in heavy, slightly wide Archivo; the manual's own words stay in Tinos, the Times-metric face every photocopied handout is set in.\nDark mode is the copier glass: a toner-black ground carrying the same three inks, while illustrative copied pages stay white stock.\n\nColor is semantic before it is decorative.\nYellow means \"do this now\", pink means \"be careful\", blue means \"you wrote this\".\nEverything else is gray or ink.",
+    "keyCharacteristics": [
+      "White copy paper, toner grays, and ink as the whole neutral system, with three inks on top.",
+      "Yellow reserved for the current step, the one primary action, and progress toward done.",
+      "Highlighter marks on live text: the current step's title, the manual's cautions, selection, and progress.",
+      "Answers as blue ink on an underline, never as text in a box.",
+      "Square corners (1-4px), 1px rules for separation, no shadows anywhere.",
+      "The manual quoted in Tinos, with a black gutter band wherever a copied excerpt appears."
+    ],
+    "rules": [
+      {
+        "name": "The Three Inks Rule",
+        "body": "Yellow is what to do now, pink is what to be careful with, blue is what the student wrote or can follow.\nAn ink never borrows another's job, and nothing else on the page is colored.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Yellow Rule",
+        "body": "A view has at most one yellow action, and it is the next thing to do.\nActions that are not yet the next thing, such as Finish before every step is done, stay secondary.\nSelections, statuses, drop targets, icon wells, and meters are ink, toner, or blue, never yellow.",
+        "section": "colors"
+      },
+      {
+        "name": "The Inverse Ink Rule",
+        "body": "A transient \"this one\" state, such as a drop target or a chosen destination, flips to an ink ground with paper text instead of borrowing an ink color.",
+        "section": "colors"
+      },
+      {
+        "name": "The Dark Text On Highlighter Rule",
+        "body": "Anything on yellow or pink keeps `ink` (#141414) text in both themes, because a highlighter mark is the same on any paper.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Voices Rule",
+        "body": "The manual's own words are set in Tinos; Stepwise's words are set in Archivo.\nNever set Stepwise's interface copy in Tinos, and never paraphrase a manual quote into Archivo.",
+        "section": "typography"
+      },
+      {
+        "name": "The Named Scale Rule",
+        "body": "Text sizes come only from the thirteen `--text-*` steps.\nA new size means a new named step, not an arbitrary pixel value.",
+        "section": "typography"
+      },
+      {
+        "name": "The Highlighted Headline Rule",
+        "body": "The current step's title carries a highlighter mark, and drops it once the step is done.",
+        "section": "typography"
+      },
+      {
+        "name": "The Toner Rule",
+        "body": "No shadows, glows, blurs, or color gradients.\nIf a surface needs separating, draw a rule.\nA `linear-gradient` of one color repeated is allowed as the mechanism for a growing highlighter fill, because it renders as a solid stroke.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** use exactly one highlighter-yellow action per view, and let it be the thing to do now.",
+      "**Do** show a chosen answer in ballpoint blue and a transient target in inverse ink.",
+      "**Do** quote the manual in Tinos, verbatim, with a gutter band when it appears as an excerpt.",
+      "**Do** put every answer a student types on a blank: a 1.5px ink underline with ballpoint-blue text above it.",
+      "**Do** mark a safety note with a pink highlighter stroke over the manual's own words.",
+      "**Do** separate surfaces with 1px toner rules (`toner-rule`, `toner-rule-strong`) and use a 2px ink rule for weight.",
+      "**Do** take every text size from the named `--text-*` scale.",
+      "**Do** keep dark text on yellow and pink in both themes.",
+      "**Do** animate only highlighter strokes on entry, with the 700ms exponential ease-out, and honor reduced motion."
+    ],
+    "donts": [
+      "**Don't** use shadows, glows, blurs, or multi-color gradients; the shadow tokens are `none` on purpose.",
+      "**Don't** use yellow for statuses, meters, selections, drop targets, icon wells, or actions that are not yet the next step.",
+      "**Don't** use pink for anything but safety and double-check, or blue for anything but the student's own words, links, and focus.",
+      "**Don't** put a safety note in a box; the pink stroke is the treatment.",
+      "**Don't** round corners past 2px on new components, or use pills, except for things round in life (radio dots, avatars, meter pips).",
+      "**Don't** set interface copy in toner gray (`toner-gray`); it fails contrast at reading sizes.",
+      "**Don't** put answers in boxed inputs inside the runner; boxes are for app chrome.",
+      "**Don't** return to the cream-paper notebook look with an italic serif display face."
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+pnpm-lock.yaml
+services/
+fixtures/
+infra/**/.terraform/
+packages/schema/contract.schema.json
+packages/schema/src/contract.ts
+*.md
+apps/web/drizzle/
+apps/web/.next/
+apps/web/.open-next/
+apps/web/.wrangler/
+apps/web/test-results/
+apps/web/playwright-report/
+apps/web/next-env.d.ts
+.local/
+**/.impeccable/
