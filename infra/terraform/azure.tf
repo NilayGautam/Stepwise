@@ -72,7 +72,7 @@ resource "random_password" "db" {
 resource "azurerm_postgresql_flexible_server" "main" {
   name                          = "psql-${var.name}-${local.suffix}"
   resource_group_name           = azurerm_resource_group.main.name
-  location                      = azurerm_resource_group.main.location
+  location                      = var.db_location
   version                       = "17"
   sku_name                      = "B_Standard_B1ms"
   storage_mb                    = 32768
@@ -232,6 +232,7 @@ resource "azurerm_container_app" "engine" {
   name                         = "ca-${var.name}-engine"
   resource_group_name          = azurerm_resource_group.main.name
   container_app_environment_id = azapi_resource.environment.id
+  workload_profile_name        = "Consumption"
   revision_mode                = "Single"
   depends_on                   = [azurerm_role_assignment.engine]
 
@@ -299,6 +300,7 @@ resource "azurerm_container_app_job" "worker" {
   resource_group_name          = azurerm_resource_group.main.name
   location                     = azurerm_resource_group.main.location
   container_app_environment_id = azapi_resource.environment.id
+  workload_profile_name        = "Consumption"
   replica_timeout_in_seconds   = 1800
   replica_retry_limit          = 1
   depends_on                   = [azurerm_role_assignment.engine]

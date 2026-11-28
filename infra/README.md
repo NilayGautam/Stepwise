@@ -52,6 +52,8 @@ Everything is created by Terraform in `terraform/`, except the Worker itself, wh
    - In the GitHub repository, set the `production` environment's variables (`ENGINE_URL`, `AZURE_STORAGE_ACCOUNT`, `AZURE_BLOB_ENDPOINT`, `AZURE_QUEUE_ENDPOINT`, `KEK_ID`, `TURNSTILE_SITE_KEY`) from `terraform output`, and secrets (`DATABASE_URL`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and for the OIDC login `AZURE_CLIENT_ID` from `terraform output -raw github_deploy_client_id`, `AZURE_TENANT_ID` from `terraform output -raw azure_tenant_id`, and `AZURE_SUBSCRIPTION_ID`).
      Terraform creates the deploy identity (`github.tf`): a managed identity with a federated credential that trusts only this repository's `production` environment, Contributor on the Stepwise resource group alone. (A managed identity, not an app registration, because a university-managed directory may not allow app registrations.)
 
+   - Or run `infra/scripts/set-production-secrets.sh`, which does all of this from the Terraform outputs and the macOS Keychain without printing anything.
+
 5. **Email.** Verify a sending domain in Resend (for example `mail.nilaygautam.com`) and set the Worker variable `EMAIL_FROM`.
 
 ## Deploying

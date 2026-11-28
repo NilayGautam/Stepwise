@@ -54,11 +54,31 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      # The database only accepts Cloudflare (Hyperdrive). Let this runner in for the migration
+      # only, and always close it again.
+      - name: Open the database to this runner
+        id: db
+        run: |
+          server=$(az postgres flexible-server list -g rg-stepwise --query "[0].name" -o tsv)
+          ip=$(curl -fsS https://api.ipify.org)
+          echo "server=$server" >> "$GITHUB_OUTPUT"
+          az postgres flexible-server firewall-rule create -g rg-stepwise --server-name "$server" \
+            --name "github-deploy-${{ github.run_id }}" --start-ip-address "$ip" --end-ip-address "$ip" -o none
       - name: Migrate
         working-directory: apps/web
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: pnpm db:migrate
+      - name: Close the database again
+        if: always() && steps.db.outputs.server != ''
+        run: |
+          az postgres flexible-server firewall-rule delete -g rg-stepwise --server-name "${{ steps.db.outputs.server }}" \
+            --name "github-deploy-${{ github.run_id }}" --yes -o none
       - name: Build and deploy
         working-directory: apps/web
         env:

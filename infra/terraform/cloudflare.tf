@@ -14,6 +14,9 @@ resource "cloudflare_hyperdrive_config" "main" {
   caching = {
     disabled = true
   }
+  # Cloudflare checks the connection when the config is created, so the firewall must already
+  # let its addresses in.
+  depends_on = [azurerm_postgresql_flexible_server_firewall_rule.cloudflare]
 }
 
 resource "cloudflare_turnstile_widget" "main" {

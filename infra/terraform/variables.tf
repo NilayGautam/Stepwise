@@ -71,3 +71,12 @@ variable "github_repository" {
   default     = "NilayGautam/Stepwise"
   description = "owner/name of the GitHub repository whose Deploy workflow may sign in to Azure."
 }
+
+variable "db_location" {
+  type = string
+  # Burstable PostgreSQL has no capacity for this subscription in francecentral. Only the web
+  # app (through Hyperdrive, with Smart Placement) talks to the database, so it may live in a
+  # different region from the engine.
+  default     = "swedencentral"
+  description = "Azure region for PostgreSQL."
+}

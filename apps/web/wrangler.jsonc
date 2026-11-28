@@ -20,7 +20,7 @@
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "REPLACE_WITH_HYPERDRIVE_ID",
+      "id": "dd1c4090493b4e0c9a810f644043b98f",
       "localConnectionString": "postgres://localhost:5432/stepwise",
     },
   ],
