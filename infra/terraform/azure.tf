@@ -80,7 +80,10 @@ resource "azurerm_postgresql_flexible_server" "main" {
   administrator_login           = "stepwise"
   administrator_password        = random_password.db.result
   public_network_access_enabled = true
-  zone                          = "1"
+  # No zone: Azure picks one where the burstable size has capacity (zone 1 had none).
+  lifecycle {
+    ignore_changes = [zone]
+  }
 }
 
 resource "azurerm_postgresql_flexible_server_database" "main" {
@@ -183,11 +186,27 @@ resource "azurerm_log_analytics_workspace" "main" {
   retention_in_days   = 30
 }
 
-resource "azurerm_container_app_environment" "main" {
-  name                       = "cae-${var.name}"
-  resource_group_name        = azurerm_resource_group.main.name
-  location                   = azurerm_resource_group.main.location
-  log_analytics_workspace_id = azurerm_log_analytics_workspace.main.id
+# Created through azapi to set the environment mode: without it, new environments are
+# "Express", which supports neither jobs nor Key Vault secret references.
+resource "azapi_resource" "environment" {
+  type      = "Microsoft.App/managedEnvironments@2026-07-01"
+  name      = "cae-${var.name}"
+  parent_id = azurerm_resource_group.main.id
+  location  = azurerm_resource_group.main.location
+  body = {
+    properties = {
+      environmentMode  = "WorkloadProfiles"
+      workloadProfiles = [{ name = "Consumption", workloadProfileType = "Consumption" }]
+      appLogsConfiguration = {
+        destination = "log-analytics"
+        logAnalyticsConfiguration = {
+          customerId = azurerm_log_analytics_workspace.main.workspace_id
+          sharedKey  = azurerm_log_analytics_workspace.main.primary_shared_key
+        }
+      }
+    }
+  }
+  response_export_values = ["properties.defaultDomain"]
 }
 
 locals {
@@ -212,7 +231,7 @@ locals {
 resource "azurerm_container_app" "engine" {
   name                         = "ca-${var.name}-engine"
   resource_group_name          = azurerm_resource_group.main.name
-  container_app_environment_id = azurerm_container_app_environment.main.id
+  container_app_environment_id = azapi_resource.environment.id
   revision_mode                = "Single"
   depends_on                   = [azurerm_role_assignment.engine]
 
@@ -279,7 +298,7 @@ resource "azurerm_container_app_job" "worker" {
   name                         = "caj-${var.name}-worker"
   resource_group_name          = azurerm_resource_group.main.name
   location                     = azurerm_resource_group.main.location
-  container_app_environment_id = azurerm_container_app_environment.main.id
+  container_app_environment_id = azapi_resource.environment.id
   replica_timeout_in_seconds   = 1800
   replica_retry_limit          = 1
   depends_on                   = [azurerm_role_assignment.engine]

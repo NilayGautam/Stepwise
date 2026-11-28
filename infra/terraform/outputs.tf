@@ -51,7 +51,7 @@ output "database_url" {
 }
 
 output "github_deploy_client_id" {
-  value       = azuread_application.deploy.client_id
+  value       = azurerm_user_assigned_identity.deploy.client_id
   description = "AZURE_CLIENT_ID for the GitHub production environment."
 }
 
