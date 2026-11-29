@@ -19,17 +19,21 @@ test("a due date shows on the lab and sends one reminder the day before", async 
   await page.getByRole("button", { name: "Upload" }).click();
   await page.getByRole("button", { name: "Later" }).click();
 
-  // Due tomorrow at 9:00 AM, local time.
-  const tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
+  // Due about 22 hours from now, on the hour, local time: always inside the reminder job's
+  // one-day window, whatever time of day the test runs. Depending on the hour that is later
+  // today or tomorrow.
+  const due = new Date(Date.now() + 22 * 60 * 60 * 1000);
+  due.setMinutes(0, 0, 0);
   const pad = (n: number) => String(n).padStart(2, "0");
-  const date = `${tomorrow.getFullYear()}-${pad(tomorrow.getMonth() + 1)}-${pad(tomorrow.getDate())}`;
+  const date = `${due.getFullYear()}-${pad(due.getMonth() + 1)}-${pad(due.getDate())}`;
+  const day = due.getDate() === new Date().getDate() ? "today" : "tomorrow";
+  const time = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(due);
   await page.getByRole("button", { name: "Actions for Lab 2: Pendulum" }).click();
   await page.getByRole("menuitem", { name: "Set due date…" }).click();
   await page.getByLabel("Date", { exact: true }).fill(date);
-  await page.getByLabel("Time", { exact: true }).fill("09:00");
+  await page.getByLabel("Time", { exact: true }).fill(`${pad(due.getHours())}:00`);
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("Due tomorrow, 9:00 AM")).toBeVisible();
+  await expect(page.getByText(`Due ${day}, ${time}`)).toBeVisible();
   await page.screenshot({
     path: `test-results/shots/${project}-due-card.png`,
     animations: "disabled",
@@ -48,7 +52,7 @@ test("a due date shows on the lab and sends one reminder the day before", async 
   const { emails } = (await res.json()) as { emails: { subject: string; text: string }[] };
   const reminders = emails.filter((e) => e.subject.startsWith("Lab 2: Pendulum is due"));
   expect(reminders).toHaveLength(1);
-  expect(reminders[0]?.subject).toMatch(/is due tomorrow at 9:00 AM$/);
+  expect(reminders[0]?.subject).toBe(`Lab 2: Pendulum is due ${day} at ${time}`);
 
   // Without the cron secret, nothing runs.
   const refused = await page.request.post("/api/cron/reminders");
@@ -58,5 +62,5 @@ test("a due date shows on the lab and sends one reminder the day before", async 
   await page.getByRole("button", { name: "Actions for Lab 2: Pendulum" }).click();
   await page.getByRole("menuitem", { name: "Change due date…" }).click();
   await page.getByRole("button", { name: "Remove due date" }).click();
-  await expect(page.getByText(/Due tomorrow/)).toBeHidden();
+  await expect(page.getByText(`Due ${day}, ${time}`)).toBeHidden();
 });
