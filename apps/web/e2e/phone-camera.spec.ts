@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { devices, expect, test, type Page } from "@playwright/test";
 
-import { shots, signUpAndVerify, uniqueManual } from "./helpers";
+import { screenshot, shots, signUpAndVerify, uniqueManual } from "./helpers";
 
 /** A small solid-color PNG, so the test needs no image fixture. */
 function png(width: number, height: number, rgb: [number, number, number]): string {
@@ -69,7 +69,7 @@ test("a phone joins a lab by QR code and sends a photo into the step", async ({
 }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "The computer side runs on a desktop.");
   const shot = (p: Page, name: string) =>
-    p.screenshot({ path: `${shots}/phone-${name}.png`, fullPage: true, animations: "disabled" });
+    screenshot(p, { path: `${shots}/phone-${name}.png`, fullPage: true, animations: "disabled" });
 
   await signUpAndVerify(page, "Sam Rivera");
   await page.getByRole("button", { name: "New lab" }).last().click();

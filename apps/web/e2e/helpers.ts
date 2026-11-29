@@ -87,8 +87,18 @@ export async function fillStep(page: Page) {
  */
 export async function waitForHydration(page: Page) {
   await page.waitForFunction(() =>
-    [...document.querySelectorAll("input, textarea")].every((el) =>
+    // Hidden inputs are skipped: third-party widgets (Turnstile) add ones React never owns.
+    [...document.querySelectorAll("input:not([type=hidden]), textarea")].every((el) =>
       Object.keys(el).some((key) => key.startsWith("__reactFiber$")),
     ),
   );
+}
+
+/**
+ * A screenshot that never races hydration (see waitForHydration). Every spec takes its
+ * screenshots through this, so a shot right after a navigation can't log a mismatch.
+ */
+export async function screenshot(page: Page, options: Parameters<Page["screenshot"]>[0]) {
+  await waitForHydration(page);
+  return page.screenshot(options);
 }
