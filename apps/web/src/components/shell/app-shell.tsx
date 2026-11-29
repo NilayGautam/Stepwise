@@ -34,7 +34,7 @@ function Sidebar({
   const pathname = usePathname();
   return (
     <div className="flex h-full flex-col gap-5 p-4">
-      <Link href="/locker" onClick={onNavigate} className="px-1.5 pt-1" aria-label="Lab Locker">
+      <Link href="/locker" onClick={onNavigate} className="pt-1" aria-label="Lab Locker">
         <Logo />
       </Link>
       <Button

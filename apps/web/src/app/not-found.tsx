@@ -7,7 +7,7 @@ export default function NotFound() {
   return (
     <div className="grid min-h-dvh place-items-center px-6">
       <div className="max-w-sm text-center">
-        <Logo className="justify-center" />
+        <Logo className="mx-auto block" />
         <h1 className="mt-10 font-display text-page leading-none">Not here</h1>
         <p className="mt-3 text-body text-ink-muted">
           That page doesn't exist, or it belongs to someone else.

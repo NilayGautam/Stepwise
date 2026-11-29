@@ -334,7 +334,7 @@ Every text size comes from one named scale of thirteen steps, defined as `--text
 - **Heading** (800, `heading`, line-height 1.05-1.08): the runner's end-of-lab states.
 - **Title** (800, `title` and `title-lg`, line-height 1.15-1.2): lab card names and the step list's header at `title`; the runner's current step title, dialog titles and landing definition terms at `title-lg`.
 - **Step instruction** (400, `title`, line-height 1.5, ink): a step's detail in the runner, at reading size for the bench, at most 38rem wide.
-- **Lead** (400, `lead`, line-height 1.625): landing subcopy, step details, answers in blanks (numbers in Geist Mono), safety notes in Tinos, and the wordmark and runner lab name in the display voice.
+- **Lead** (400, `lead`, line-height 1.625): landing subcopy, step details, answers in blanks (numbers in Geist Mono), safety notes in Tinos, and the runner lab name in the display voice.
 - **Body** (400, `body`, line-height about 1.6): interface copy and option text, with tabular numerals on by default; quoted source passages in Tinos.
 - **Small** (`small`): step list rows, button text, boxed option labels, the search field.
 - **Caption** (500, `caption`): metadata rows, badges, field help, secondary links, tooltips, the guest bar.
@@ -462,6 +462,15 @@ Static, it is a yellow (or pink) fill behind text with chisel-tip corners and da
 Animated, it draws left to right over 700ms with an exponential ease-out, strokes staggered 380ms apart in reading order.
 On a lab card the stroke behind the lab's name is exactly as long as the share of steps done, and disappears once the lab is finished.
 Progress bars are the same idea: an 8px sunken track with a yellow fill.
+
+### Logo (signature)
+The wordmark is lowercase "stepwise" in Krona One with a highlighter stroke behind "step": the product's own mark on the part that matters.
+Krona One appears nowhere else; the lettering is outlined into SVG paths (`src/components/brand/logo.tsx`), so no page loads the font.
+The stroke covers the letters' full height, with slanted chisel ends, so "step" is dark ink on yellow from ascender to descender in both themes; "wise" takes the page's ink.
+It is the one permanent yellow on a page and is exempt from the One Yellow Rule, because it is the name, not an action.
+The wordmark stands alone at 24px tall in headers, sidebars and the 404 page, left-aligned with the content below it.
+The square mark is the wordmark's "s" under the same stroke, on copy paper with an ink border; it is the favicon (`src/app/icon.svg`), the home-screen icon (`src/app/apple-icon.png`, borderless), and the compact mark on the phone camera page and the guest bar.
+Never set the mark beside the wordmark: two strokes side by side shout.
 
 ### Safety Note (signature)
 The manual's caution quoted word for word in Tinos ink at `lead`, under a pink highlighter stroke, with a pink-ink shield icon beside it.
