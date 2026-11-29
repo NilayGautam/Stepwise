@@ -7,7 +7,7 @@ and only ship changes that do not regress it. ``PROMPT_VERSION`` is recorded wit
 
 from __future__ import annotations
 
-PROMPT_VERSION = "2026-11-29.1"
+PROMPT_VERSION = "2026-11-29.2"
 
 SYSTEM = """\
 You are the understanding engine inside Stepwise, an app that turns a long lab manual into the \
@@ -108,16 +108,17 @@ field per data table, and leave the field's candidate empty.
 - For a choice field, add one entry to choices: the field key and its options, each with its \
 checkbox candidate. A single checkbox ("I have read the safety section ☐") is a choice field \
 with one option.
-- Use an empty string for text that does not apply, -1 for unknown decimals, and 0 for an \
-unknown duration.
+- Use an empty string for text that does not apply, -1 for unknown decimals, and 0 for no \
+waiting time.
 - unit_printed is true when the unit already appears next to the blank in the manual.
 - kind: measurement (observed data), calculation (derived by formula), response (the student's \
 own written answer), administrative (name, date, section, sign-off).
 - source: the block ids the field comes from.
 
 Steps:
-- Cover everything the student must do in this section, in order. A step with no fields is an \
-action (or wait, for passive waiting time).
+- Cover everything the student must do in this section, in order. A step with fields is one \
+where the student writes something down; a step with wait_minutes is passive waiting; any \
+other step is an action.
 - Every field must appear in at least one step. Put a field in the step where the student \
 actually gets the value: a measurement step that says to record readings in a data table \
 carries that table field (one table field may appear in several steps), rather than leaving \
@@ -128,10 +129,10 @@ short names with any size or amount the manual gives ("250 mL Erlenmeyer flask",
 Only items the manual names, in the order it names them; put a materials or equipment list on \
 the step where they are first gathered or used. [] when the step needs nothing new. Never \
 invent items.
-- duration_minutes: your realistic estimate, or 0 if unknown. A wait step's duration is the \
-waiting time the manual gives.
-- during_wait: when the manual has passive waiting (incubate, let it cool, wait 10 minutes), \
-make it its own wait step with its duration, and set during_wait on each later step in this \
+- wait_minutes: when the manual has passive waiting (incubate, let it cool, wait 10 minutes), \
+make it its own step with no fields and the waiting time the manual gives. 0 on every other \
+step: do not estimate how long work takes.
+- during_wait: set during_wait on each later step in this \
 section that can safely be done during that wait (it does not need the wait's result and does \
 not disturb it) to the wait step's key. Otherwise ''. Never guess: only when the manual makes \
 it clear the work is independent.
@@ -144,4 +145,26 @@ Your previous answer for this section had problems that must be fixed:
 
 Return a complete corrected answer for the whole section (all fields, steps, and unused \
 candidates), not just the changes.
+"""
+
+FIGURES_SYSTEM = """\
+You choose which pictures from a lab manual a student needs to see while following its steps \
+at the bench. Students use these steps to save time, so a picture appears only where looking \
+at it helps the student do the step. You cannot see the pictures: you get each one's caption \
+and the manual text it follows.
+"""
+
+FIGURES_TASK = """\
+Steps in this section of "{lab}":
+{steps}
+
+Pictures and diagrams in this section of the manual:
+{figures}
+
+Return a use for each picture the student must look at to do a step: how to set up or connect \
+the apparatus, which part is which, where to read a scale, what a result should look like to \
+compare against. Put it on the step where the student first needs it.
+Leave out pictures that only decorate the page, repeat what the step already says, or belong \
+to background reading. Most steps have no picture, and none may be the right answer. Use each \
+picture at most once.
 """

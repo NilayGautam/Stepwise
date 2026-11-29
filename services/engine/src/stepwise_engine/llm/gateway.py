@@ -35,7 +35,7 @@ class ModelChoice:
     server_fallback: bool = True
 
 
-type Purpose = Literal["outline", "section"]
+type Purpose = Literal["outline", "section", "figures"]
 
 # Anthropic models Stepwise can run, priced per million tokens. Cache writes use the 1-hour TTL
 # (the manual is cached for the outline and every section pass), billed at 2x input.
@@ -98,13 +98,13 @@ class DocumentPayload:
 @dataclass(frozen=True)
 class ModelRequest[T: BaseModel]:
     system: str
-    document: DocumentPayload
+    document: DocumentPayload | None  # None for a pass that needs only the task text
     task: str
     output_type: type[T]
     effort: Effort = "high"
     max_tokens: int = 64000
     # Which pass this is, so each pass can run on its own model (settings: outline_model,
-    # section_model).
+    # section_model, figures_model).
     purpose: Purpose = "section"
 
 

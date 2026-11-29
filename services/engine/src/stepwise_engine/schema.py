@@ -353,6 +353,14 @@ class PageCrop(Model):
     height: int = Field(description="Height in pixels.")
 
 
+class Figure(PageCrop):
+    """A picture or diagram from the manual, shown on the steps that use it (spec/Tech.md,
+    Figures). PNG or JPEG."""
+
+    id: str
+    caption: str | None = Field(default=None, description="The manual's caption, verbatim.")
+
+
 class SpotCrop(PageCrop):
     mark: Rect = Field(
         description="Where the answer space is inside the crop, as fractions (0 to 1) of its size."
@@ -420,6 +428,9 @@ class Step(Model):
         default_factory=list,
         description="Equipment and materials the manual says this step needs, as short names.",
     )
+    figure_ids: list[str] = Field(
+        default_factory=list, description="Figures (Section.figures) to show on this step."
+    )
     field_ids: list[str] = Field(default_factory=list)
     source: list[str] = Field(default_factory=list, description="Block ids this step comes from.")
     duration_minutes: float | None = None
@@ -448,6 +459,7 @@ class Section(Model):
     fields: list[TemplateField]
     steps: list[Step]
     passages: list[Passage] = Field(default_factory=list)
+    figures: list[Figure] = Field(default_factory=list)
 
 
 class DocumentInfo(Model):

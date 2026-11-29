@@ -759,6 +759,53 @@
       "title": "FieldType",
       "type": "string"
     },
+    "Figure": {
+      "additionalProperties": false,
+      "description": "A picture or diagram from the manual, shown on the steps that use it (spec/Tech.md,\nFigures). PNG or JPEG.",
+      "properties": {
+        "blob": {
+          "description": "Blob path of the PNG.",
+          "title": "Blob",
+          "type": "string"
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The manual's caption, verbatim.",
+          "title": "Caption"
+        },
+        "height": {
+          "description": "Height in pixels.",
+          "title": "Height",
+          "type": "integer"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "width": {
+          "description": "Width in pixels.",
+          "title": "Width",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "blob",
+        "width",
+        "height",
+        "id",
+        "caption"
+      ],
+      "title": "Figure",
+      "type": "object"
+    },
     "Formula": {
       "additionalProperties": false,
       "properties": {
@@ -1496,6 +1543,13 @@
           "title": "Fields",
           "type": "array"
         },
+        "figures": {
+          "items": {
+            "$ref": "#/$defs/Figure"
+          },
+          "title": "Figures",
+          "type": "array"
+        },
         "id": {
           "title": "Id",
           "type": "string"
@@ -1538,7 +1592,8 @@
         "summary",
         "fields",
         "steps",
-        "passages"
+        "passages",
+        "figures"
       ],
       "title": "Section",
       "type": "object"
@@ -1660,6 +1715,14 @@
           "title": "Field Ids",
           "type": "array"
         },
+        "figure_ids": {
+          "description": "Figures (Section.figures) to show on this step.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Figure Ids",
+          "type": "array"
+        },
         "id": {
           "title": "Id",
           "type": "string"
@@ -1714,6 +1777,7 @@
         "detail",
         "safety",
         "materials",
+        "figure_ids",
         "field_ids",
         "source",
         "duration_minutes",

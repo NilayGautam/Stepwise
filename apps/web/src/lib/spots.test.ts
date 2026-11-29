@@ -43,6 +43,7 @@ function section(id: string, fields: TemplateField[], steps: [string, string[], 
       detail: null,
       safety: null,
       materials: [],
+      figure_ids: [],
       field_ids: ids,
       source: [],
       duration_minutes: null,
@@ -50,6 +51,7 @@ function section(id: string, fields: TemplateField[], steps: [string, string[], 
       during_wait: null,
     })),
     passages: [],
+    figures: [],
   } as Section;
 }
 

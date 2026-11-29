@@ -111,6 +111,22 @@ A room lets them open one lab there with a room code and the answer to their own
   When a step lists a field collected in an earlier section (a calculation's measurements), the runner shows it under "Uses your earlier answers" with the student's answer and a link back to the step that collects it, instead of a second input.
   A field listed again in its own section (a "repeat for trials 2 and 3" step) is still collected there.
 
+### Figures
+
+- Pictures and diagrams from the manual show only on the steps that need them (`Section.figures`, `Step.figure_ids`); finding them needs no model (`pipeline/figures.py`).
+- A PDF figure is an embedded picture (not one covering the page, which is a scan) or a vector drawing with curves (straight strokes alone are tables, answer frames or rules), at least 48 pt on each side, merged when pieces touch, and never an answer space.
+  A Word figure is a PNG or JPEG picture in a paragraph.
+  An uncaptioned figure under 100 pt is skipped as a likely logo.
+- The caption is the nearby paragraph that starts "Figure N" (or "Fig. N").
+- A figure goes on a step when the step names it ("see Figure 1.2"), or when the figure pass picks it.
+  The figure pass is a small call of its own (`figures_model`, Haiku by default; `LlmFigurePicks`), made only for a section that has figures no step names, because the section schema is at the structured-output grammar limit.
+  It gets the section's finished steps and each figure's caption and the text it follows, since the model cannot see the picture, and picks one only when the student must look at it to do the step: setup, which part is which, where to read a scale, what a result should look like.
+  Every other figure stays in the manual, because the point is to save the student time.
+  If the call fails, the section goes out without figures rather than failing the lab.
+  At most two per step.
+- Rendered once when the section is published (PDF regions as PNGs; Word pictures as they are) and shown as a small thumbnail with its caption in Tinos; tapping opens it full size in a dialog.
+- Scanned manuals have no figures yet.
+
 ### Fastest path (v2)
 
 - **Wait steps** carry their waiting time.
@@ -119,8 +135,10 @@ A room lets them open one lab there with a room code and the answer to their own
   A step may name an earlier wait step in its section that it can be done during (`during_wait`).
   The model sets it only when the manual makes clear the work is independent; the engine drops references that don't point back at an earlier wait with a duration.
   The timer lists these steps under "While you wait".
-- **Time left** for a lab is the sum of its unfinished steps' durations, counting a wait and the work done during it once (the longer of the two).
-  It shows in the runner header and on Locker cards, rounded ("about 35 min left").
+- **No time estimates.**
+  Model-estimated step durations were never accurate enough to trust, so Stepwise shows no "time left" and no per-step estimate.
+  Only a wait step shows its time, because that number is the manual's own.
+  The model doesn't estimate durations at all: it gives `wait_minutes` for passive waiting only, and the engine derives each step's kind (input when it has fields, wait when it has a waiting time, otherwise action).
 
 ### Offline-tolerant runner (v2)
 

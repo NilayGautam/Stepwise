@@ -22,6 +22,7 @@ def pass_models(settings: Settings) -> dict[Purpose, ModelChoice]:
     names: dict[Purpose, str] = {
         "outline": settings.outline_model,
         "section": settings.section_model,
+        "figures": settings.figures_model,
     }
     for purpose, name in names.items():
         if name not in ANTHROPIC_MODELS:

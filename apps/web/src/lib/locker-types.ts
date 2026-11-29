@@ -18,7 +18,7 @@ export type LabItem = {
   status: LabStatus;
   title: string | null;
   format: "docx" | "pdf";
-  progress: { done: number; total: number; minutesLeft: number | null };
+  progress: { done: number; total: number };
   due: { at: string; remind: boolean } | null;
   updatedAt: string;
 };

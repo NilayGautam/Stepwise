@@ -6,6 +6,7 @@ import type {
   HostedCredentials,
   IngestJob,
   Provider,
+  Section,
 } from "@stepwise/schema";
 import { and, desc, eq, isNull, max, sql } from "drizzle-orm";
 import { generateKeyBetween } from "fractional-indexing";
@@ -412,7 +413,7 @@ export type LabState = {
   imageUrls: Record<string, string>;
   /** Drawings' strokes, by field id, so a drawing can be reopened and edited. */
   strokeUrls: Record<string, string>;
-  /** Pictures of the manual's pages (spot crops and drawing backdrops), by blob path. */
+  /** Pictures from the manual (spot crops, drawing backdrops, figures), by blob path. */
   assetUrls: Record<string, string>;
   /** The student's answers to "What is this?", by field id (spec/Tech.md). */
   spots: Record<string, SpotDecision>;
@@ -530,6 +531,10 @@ async function templateAssetUrls(view: TemplateView | null): Promise<Record<stri
       for (const blob of [f.spot?.crop?.blob, f.backdrop?.blob]) {
         if (blob && !out[blob]) out[blob] = await viewUrl(blob);
       }
+    }
+    // Templates prepared before figures existed have none.
+    for (const fig of (s.figures as Section["figures"] | undefined) ?? []) {
+      if (!out[fig.blob]) out[fig.blob] = await viewUrl(fig.blob);
     }
   }
   return out;

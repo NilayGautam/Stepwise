@@ -301,11 +301,8 @@ def build_section(
         bad_source = [s for s in ls.source if s not in all_blocks]
         if bad_source:
             b.errors.append(f"Step '{ls.key}' cites unknown blocks {bad_source}.")
-        kind = StepKind(ls.kind)
-        if field_ids and kind != StepKind.INPUT:
-            kind = StepKind.INPUT
-        if not field_ids and kind == StepKind.INPUT:
-            kind = StepKind.ACTION
+        waits = not field_ids and ls.wait_minutes > 0
+        kind = StepKind.INPUT if field_ids else StepKind.WAIT if waits else StepKind.ACTION
         steps.append(
             Step(
                 id=f"{sid}_st{i + 1}",
@@ -317,9 +314,7 @@ def build_section(
                 materials=clean_materials(ls.materials),
                 field_ids=field_ids,
                 source=source,
-                duration_minutes=ls.duration_minutes
-                if ls.duration_minutes and ls.duration_minutes > 0
-                else None,
+                duration_minutes=ls.wait_minutes if waits else None,
                 during_wait=during_wait(ls, i, raw.steps, step_key_to_id),
             )
         )
@@ -729,7 +724,7 @@ def during_wait(
         return None
     earlier = {s.key: s for s in all_steps[:index]}
     wait = earlier.get(ref)
-    if wait is None or wait.kind != "wait" or wait.duration_minutes <= 0:
+    if wait is None or wait.fields or wait.wait_minutes <= 0:
         return None
     return key_to_id[ref]
 

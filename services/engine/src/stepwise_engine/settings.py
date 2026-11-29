@@ -50,6 +50,7 @@ class Settings(BaseSettings):
     # changed only after `scripts/eval.py` shows quality holds on the corpus.
     outline_model: str = "claude-opus-5-5"
     section_model: str = "claude-opus-5-5"
+    figures_model: str = "claude-haiku-5-5"
 
     # Development only: a deterministic stand-in for the model, so the app runs without an API key.
     # Never enable in production.
