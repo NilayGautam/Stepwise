@@ -343,7 +343,7 @@ Decisions are recorded in [`adr/`](adr/README.md): deterministic anchors, studen
    It returns structured output for that section:
    - which candidates are real Fields, their types, kinds, labels, units, constraints, and formulas;
    - any Fields the deterministic pass missed, mapped to concrete anchors;
-   - the section's ordered Steps, each with source references, field references, durations, and dependencies.
+   - the section's ordered Steps, each with source references, field references, waiting times for wait steps, and dependencies.
 6. **Validate and publish each section.** Deterministic checks run before a section is shown to anyone:
    every anchor exists in the document, no Field reuses an anchor already claimed by a published section, every Field in the section is reachable from a Step, every Step cites a real source passage, every formula parses.
    Low-confidence Fields are flagged for the student to confirm instead of being dropped or guessed (through ["What is this?"](#what-is-this-for-unsure-answer-spaces-v3), with a crop of the spot).
