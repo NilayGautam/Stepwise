@@ -143,6 +143,10 @@ resource "azurerm_key_vault_secret" "anthropic" {
   value        = var.anthropic_api_key
   key_vault_id = azurerm_key_vault.main.id
   depends_on   = [azurerm_role_assignment.deployer_kv_admin]
+  # Terraform sets the first key; after that infra/scripts/set-hosted-key.sh rotates it.
+  lifecycle {
+    ignore_changes = [value]
+  }
 }
 
 resource "azurerm_key_vault_secret" "shared" {

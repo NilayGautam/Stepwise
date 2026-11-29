@@ -60,6 +60,13 @@ Everything is created by Terraform in `terraform/`, except the Worker itself, wh
 
 Run the **Deploy** workflow. It builds and pushes the engine image, rolls it out to the Container App and the Container Apps Job, migrates the database, then builds and deploys the Worker to `stepwise.nilaygautam.com`.
 
+## Changing the hosted Anthropic key
+
+Run `infra/scripts/set-hosted-key.sh` in your own terminal and paste the key at the hidden prompt (or copy it first and pass `--clipboard`).
+It checks the key with Anthropic, stores it in Key Vault, restarts the engine, and refreshes the worker job, so the next lab uses it.
+A rejected key changes nothing.
+Terraform only sets the first key and ignores the value after that, so a later `terraform apply` never puts an old key back.
+
 ## Costs
 
 See spec/Tech.md, Cost estimate. The hosted-AI kill switch is `HOSTED_MONTHLY_BUDGET_USD` (Worker variable).
