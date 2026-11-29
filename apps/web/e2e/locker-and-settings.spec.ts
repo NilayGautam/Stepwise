@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { shots, signUpAndVerify, uniqueManual } from "./helpers";
+import { shots, signUpAndVerify, uniqueManual, waitForHydration } from "./helpers";
 
 test("organize the locker, recover from trash, find labs, and add an API key", async ({
   page,
@@ -72,6 +72,7 @@ test("organize the locker, recover from trash, find labs, and add an API key", a
   await expect(page.getByRole("link", { name: /Biology 110/ })).toHaveCount(0);
   await page.goto("/trash");
   await expect(page.getByText("1 item inside")).toBeVisible();
+  await waitForHydration(page);
   await shot("14-trash");
   await page.getByRole("button", { name: "Restore" }).click();
   await expect(page.getByText("Trash is empty")).toBeVisible();
