@@ -187,11 +187,7 @@ def with_figures(
         doc = pymupdf.open(stream=data, filetype="pdf") if ingest.format == "pdf" else None
         try:
             for f in used.values():
-                try:
-                    fig = _render(f, doc, store, f"{prefix}figures/{f.id}")
-                except Exception:
-                    log.warning("could not render figure %s", f.id, exc_info=True)
-                    continue
+                fig = _render(f, doc, store, f"{prefix}figures/{f.id}")
                 if fig is not None:
                     rendered.append(fig)
         finally:
@@ -229,9 +225,14 @@ def _render(
     if clip.is_empty:
         return None
     zoom = min(LONG_SIDE_PX / max(clip.width, clip.height), 4.0)
-    pix = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), clip=clip, alpha=False)
+    try:
+        pix = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), clip=clip, alpha=False)
+        png = pix.tobytes("png")
+    except Exception:
+        log.warning("could not render figure %s", f.id, exc_info=True)
+        return None
     blob = f"{path}.png"
-    store.write(blob, pix.tobytes("png"), "image/png")
+    store.write(blob, png, "image/png")
     return Figure(id=f.id, blob=blob, width=pix.width, height=pix.height, caption=f.caption)
 
 

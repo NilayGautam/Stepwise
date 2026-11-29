@@ -6,6 +6,7 @@ import io
 from pathlib import Path
 
 import pymupdf
+import pytest
 from docx import Document
 from docx.shared import Pt
 from pydantic import BaseModel
@@ -232,18 +233,43 @@ def test_failed_figure_call_publishes_the_section_without_figures(tmp_path: Path
     assert out.figures == []
 
 
-def test_a_figure_that_cannot_be_rendered_is_left_out(tmp_path: Path) -> None:
-    class BrokenStore(LocalBlobStore):
-        def write(self, path: str, data: bytes, content_type: str) -> None:
-            if "fig1" in path:
-                raise OSError("disk full")
-            super().write(path, data, content_type)
-
-    figures = [_image_figure("fig1", "Figure 1. A"), _image_figure("fig2", "Figure 2. B")]
+def test_a_picture_that_cannot_be_decoded_is_left_out(tmp_path: Path) -> None:
+    broken = FoundFigure(
+        id="fig1", after_block=None, caption="Figure 1. A", image=b"junk", content_type="image/png"
+    )
+    figures = [broken, _image_figure("fig2", "Figure 2. B")]
     section = _section(_step("st1", "See Figure 1 and Figure 2"))
-    out = with_figures(section, _empty_ingest(), figures, b"", BrokenStore(tmp_path), "t/")
+    out = with_figures(section, _empty_ingest(), figures, b"", LocalBlobStore(tmp_path), "t/")
     assert out.steps[0].figure_ids == ["fig2"]
     assert [f.id for f in out.figures] == ["fig2"]
+
+
+def test_a_pdf_region_that_fails_to_render_is_left_out(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    data = _pdf()
+    ingest = ingest_pdf(data)
+    figures = find_figures(ingest, data)
+
+    def fail(*args: object, **kwargs: object) -> None:
+        raise RuntimeError("pixmap failed")
+
+    monkeypatch.setattr(pymupdf.Page, "get_pixmap", fail)
+    section = _section(_step("st1", "See Figure 1"))
+    out = with_figures(section, ingest, figures, data, LocalBlobStore(tmp_path), "t/")
+    assert out.steps[0].figure_ids == []
+    assert out.figures == []
+
+
+def test_a_store_failure_is_not_hidden(tmp_path: Path) -> None:
+    class BrokenStore(LocalBlobStore):
+        def write(self, path: str, data: bytes, content_type: str) -> None:
+            raise OSError("store unavailable")
+
+    figures = [_image_figure("fig1", "Figure 1. A")]
+    section = _section(_step("st1", "See Figure 1"))
+    with pytest.raises(OSError, match="store unavailable"):
+        with_figures(section, _empty_ingest(), figures, b"", BrokenStore(tmp_path), "t/")
 
 
 def test_pdf_figure_named_in_source_text_is_rendered(tmp_path: Path) -> None:
