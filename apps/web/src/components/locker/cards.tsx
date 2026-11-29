@@ -11,7 +11,6 @@ import { useNewLab } from "@/components/shell/new-lab-context";
 import type { FolderItem, LabItem } from "@/lib/locker-types";
 import { Badge } from "@/components/ui/badge";
 import { dueLabel } from "@/lib/due";
-import { formatMinutes } from "@/lib/lab-time";
 import { STATUS_LABEL } from "@/lib/status";
 import { cn, pluralize, timeAgo } from "@/lib/utils";
 
@@ -39,19 +38,25 @@ function useItemSortable(data: DragData & { kind: "lab" | "folder" }) {
   };
 }
 
+/** Sits beside the item's menu in the corner the card keeps free, so it never covers the name. */
 function DragHandle({
   name,
   handle,
+  className,
 }: {
   name: string;
   handle: ReturnType<typeof useItemSortable>["handle"];
+  className: string;
 }) {
   return (
     <button
       type="button"
       {...handle}
       aria-label={`Reorder ${name}`}
-      className="absolute left-1 top-1/2 grid size-6 -translate-y-1/2 cursor-grab place-items-center rounded text-ink-faint opacity-0 transition-opacity hover:text-ink focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:hidden"
+      className={cn(
+        "absolute grid size-7 cursor-grab place-items-center rounded-xs text-ink-faint opacity-0 transition-opacity hover:text-ink focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:hidden",
+        className,
+      )}
     >
       <GripVertical className="size-3.5" />
     </button>
@@ -86,7 +91,7 @@ export function FolderTile({
       <Link
         href={`/locker/${folder.id}`}
         aria-label={`${folder.name}, folder, ${pluralize(folder.labCount, "lab")}`}
-        className="flex items-center gap-3 rounded-sm p-3.5 pr-11 focus-visible:outline-offset-[-2px]"
+        className="flex items-center gap-3 rounded-sm p-3.5 pr-20 focus-visible:outline-offset-[-2px]"
         draggable={false}
       >
         <span
@@ -104,7 +109,11 @@ export function FolderTile({
           </span>
         </span>
       </Link>
-      <DragHandle name={folder.name} handle={handle} />
+      <DragHandle
+        name={folder.name}
+        handle={handle}
+        className="right-11 top-1/2 -translate-y-1/2"
+      />
       <ItemMenu
         item={{ type: "folder", id: folder.id }}
         name={folder.name}
@@ -130,7 +139,7 @@ export function LabCard({ lab, container }: { lab: LabItem; container: string | 
 
   const body = (
     <>
-      <div className="flex items-center justify-between gap-2 pr-8">
+      <div className="flex items-center justify-between gap-2 pr-16">
         <StatusBadge status={lab.status} />
         {lab.due && !finished ? (
           <DueBadge at={lab.due.at} />
@@ -165,9 +174,6 @@ export function LabCard({ lab, container }: { lab: LabItem; container: string | 
             {lab.progress.total
               ? `${lab.progress.done} of ${lab.progress.total} steps`
               : "Preparing steps"}
-            {lab.progress.minutesLeft && lab.progress.done < lab.progress.total
-              ? ` · ${formatMinutes(lab.progress.minutesLeft)} left`
-              : ""}
           </span>
         )}
         <span className="shrink-0">{timeAgo(lab.updatedAt)}</span>
@@ -199,14 +205,14 @@ export function LabCard({ lab, container }: { lab: LabItem; container: string | 
           href={`/labs/${lab.id}`}
           aria-label={`${lab.name}, ${STATUS_LABEL[lab.status]}${
             lab.progress.total ? `, ${lab.progress.done} of ${lab.progress.total} steps` : ""
-          }${lab.progress.minutesLeft && lab.progress.done < lab.progress.total ? `, ${formatMinutes(lab.progress.minutesLeft)} left` : ""}`}
+          }`}
           className="block rounded-sm p-4 focus-visible:outline-offset-[-2px]"
           draggable={false}
         >
           {body}
         </Link>
       )}
-      <DragHandle name={lab.name} handle={handle} />
+      <DragHandle name={lab.name} handle={handle} className="right-11 top-3" />
       <ItemMenu
         item={{ type: "lab", id: lab.id }}
         name={lab.name}

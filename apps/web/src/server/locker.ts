@@ -12,7 +12,7 @@ import { document, folder, lab, labStep, spotDecision, template } from "./db/sch
 import { badRequest, notFound } from "./errors";
 import { documentReferences, nextSortKey } from "./labs";
 import { labPrefix } from "./purge";
-import { minutesLeft, withoutHidden } from "@/lib/lab-time";
+import { withoutHidden } from "@/lib/lab-time";
 
 import { templateSteps } from "./templates";
 
@@ -37,7 +37,7 @@ export type LabItem = {
   status: LabStatus;
   title: string | null;
   format: "docx" | "pdf";
-  progress: { done: number; total: number; minutesLeft: number | null };
+  progress: { done: number; total: number };
   due: { at: string; remind: boolean } | null;
   updatedAt: string;
 };
@@ -117,7 +117,6 @@ async function toLabItems(
       progress: {
         done: steps.filter((s) => doneSet.has(s.id)).length,
         total: steps.length,
-        minutesLeft: l.finishedAt ? null : minutesLeft(steps, doneSet),
       },
       due: l.dueAt ? { at: l.dueAt.toISOString(), remind: l.remindBeforeDue } : null,
       updatedAt: l.updatedAt.toISOString(),
@@ -159,7 +158,8 @@ export async function listFolder(userId: string, folderId: string | null) {
   const folders = await database
     .select({
       folder,
-      labCount: sql<number>`(select count(*) from ${lab} where ${lab.folderId} = ${folder.id} and ${lab.deletedAt} is null)::int`,
+      // Qualified names: inside the subquery an unqualified "id" would be the lab's own id.
+      labCount: sql<number>`(select count(*) from ${lab} as counted where counted.folder_id = ${folder}.id and counted.deleted_at is null)::int`,
     })
     .from(folder)
     .where(and(eq(folder.userId, userId), parentFilter, isNull(folder.deletedAt)))

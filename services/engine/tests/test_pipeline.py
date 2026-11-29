@@ -209,14 +209,13 @@ def _field(**overrides: object) -> LlmField:
 def _step(fields: list[str], materials: list[str] | None = None) -> LlmStep:
     return LlmStep(
         key="st",
-        kind="input",
         title="Do it",
         detail="",
         safety="",
         materials=materials or [],
         fields=fields,
         source=["p8"],
-        duration_minutes=0,
+        wait_minutes=0,
         during_wait="",
     )
 
@@ -358,22 +357,22 @@ def test_section_schema_fits_the_structured_output_grammar_limit() -> None:
 
 
 def test_during_wait_only_points_back_at_an_earlier_timed_wait() -> None:
-    def s(key: str, kind: str, minutes: float = 0, during: str = "") -> LlmStep:
+    def s(key: str, minutes: float = 0, during: str = "") -> LlmStep:
         return _step([]).model_copy(
-            update={"key": key, "kind": kind, "duration_minutes": minutes, "during_wait": during}
+            update={"key": key, "wait_minutes": minutes, "during_wait": during}
         )
 
     steps = [
-        s("cool", "wait", 10),
-        s("label", "action", during="cool"),
-        s("untimed", "wait"),
-        s("rinse", "action", during="untimed"),
-        s("early", "action", during="later"),
-        s("later", "wait", 5),
+        s("cool", 10),
+        s("label", during="cool"),
+        s("untimed"),
+        s("rinse", during="untimed"),
+        s("early", during="later"),
+        s("later", 5),
     ]
     ids = {x.key: f"sec_{x.key}" for x in steps}
     got = [during_wait(x, i, steps, ids) for i, x in enumerate(steps)]
-    # Valid: an earlier wait with a duration. Dropped: an untimed wait, a wait that comes later.
+    # Valid: an earlier wait with a length. Dropped: a step with no wait, a wait that comes later.
     assert got == [None, "sec_cool", None, None, None, None]
 
 

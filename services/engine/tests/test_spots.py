@@ -71,14 +71,13 @@ def _section(ingest: IngestResult, fields: list[LlmField], tables: list[LlmTable
         steps=[
             LlmStep(
                 key="st",
-                kind="input",
                 title="Do it",
                 detail="",
                 safety="",
                 materials=[],
                 fields=[f.key for f in fields],
                 source=[],
-                duration_minutes=0,
+                wait_minutes=0,
                 during_wait="",
             )
         ],

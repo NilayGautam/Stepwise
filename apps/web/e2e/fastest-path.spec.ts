@@ -16,13 +16,8 @@ test("a wait step runs a timer you can work alongside", async ({ page }, testInf
   await page.getByRole("button", { name: "Start preparing" }).click();
   await expect(page.locator("article h1")).toBeVisible({ timeout: 60_000 });
 
-  // The whole lab's time left shows in the header once every section is ready (on wider
-  // screens; phones keep the header to the step count).
-  if (project === "desktop") {
-    await expect(page.getByText(/about \d+ (min|h) left/).first()).toBeVisible({
-      timeout: 60_000,
-    });
-  }
+  // Time estimates are gone: the header never shows how long the lab has left.
+  await expect(page.getByText(/\b(min|h) left\b/)).toHaveCount(0);
 
   // Jump to the manual's 5-minute wait.
   const overview = testInfo.project.name === "mobile";

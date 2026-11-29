@@ -36,6 +36,13 @@ from stepwise_engine.pipeline.build import (
     section_candidates,
     with_passages,
 )
+from stepwise_engine.pipeline.figures import (
+    FoundFigure,
+    find_figures,
+    in_span,
+    pick_figures,
+    with_figures,
+)
 from stepwise_engine.pipeline.llm_models import LlmOutline, LlmSection
 from stepwise_engine.pipeline.spots import with_spots
 from stepwise_engine.pipeline.view import candidate_line, document_view
@@ -192,17 +199,23 @@ def process(job: IngestJob, deps: Deps, usage: list[Usage]) -> LabTemplate:
 
     published = Published()
     total = len(outline.sections)
+    figures: list[FoundFigure] | None = None  # found once, on the first section that needs them
     for i, osec in enumerate(outline.sections):
         path = f"{work}sections/{i}.json"
         if store.exists(path):
             section = Section.model_validate_json(store.read(path))
         else:
+            if figures is None:
+                figures = find_figures(ingest, data)
+            here = in_span(figures, ingest, (osec.start_block, osec.end_block))
             section = _section(
                 i, total, osec, outline, ingest, payload, gateway, published, deps, usage
             )
             section = with_spots(
                 section, ingest, data if job.format == "pdf" else None, store, work
             )
+            section = pick_figures(section, here, ingest, gateway, usage, outline.title)
+            section = with_figures(section, ingest, here, data, store, work)
             store.write(path, section.model_dump_json().encode(), "application/json")
         section = with_passages(section, ingest)
         published.sections.append(section)

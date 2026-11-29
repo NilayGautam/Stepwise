@@ -18,6 +18,9 @@ export function AllowanceMeter({ initial }: { initial?: Allowance }) {
     initialData: initial,
   });
   if (!data) return <Skeleton className="h-[92px] w-full rounded-sm" />;
+  // With their own key a student isn't limited by free labs, and the key itself lives in
+  // Settings: nothing here is worth the space.
+  if (data.key) return null;
   return (
     <div className="rounded-sm border border-line bg-surface p-3.5">
       <div className="flex items-baseline justify-between">
@@ -42,11 +45,7 @@ export function AllowanceMeter({ initial }: { initial?: Allowance }) {
         className="mt-2.5 flex items-center gap-1.5 border-t border-line pt-2.5 text-caption text-ink-muted transition-colors hover:text-ink"
       >
         <KeyRound className="size-3.5" />
-        {data.key ? (
-          <span className="truncate font-mono">{data.key.hint}</span>
-        ) : (
-          "Add your own API key"
-        )}
+        Add your own API key
       </Link>
     </div>
   );

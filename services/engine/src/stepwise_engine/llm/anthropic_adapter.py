@@ -137,10 +137,12 @@ def _classify(exc: anthropic.APIError) -> ProviderError:
     return ProviderError("The AI provider is unavailable right now.", request_id=request_id)
 
 
-def message_content(document: DocumentPayload, task: str) -> list[dict[str, Any]]:
+def message_content(document: DocumentPayload | None, task: str) -> list[dict[str, Any]]:
     """The user message for one pass: the manual (PDF pages, then the structured view), then
     the task. Also used to count tokens without running a model (scripts/measure_page_images.py).
     """
+    if document is None:
+        return [{"type": "text", "text": task}]
     blocks: list[dict[str, Any]] = []
     if document.pdf is not None:
         blocks.append(

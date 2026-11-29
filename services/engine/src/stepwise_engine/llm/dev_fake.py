@@ -26,6 +26,8 @@ from stepwise_engine.llm.gateway import (
 from stepwise_engine.pipeline.llm_models import (
     LlmChoice,
     LlmField,
+    LlmFigurePicks,
+    LlmFigureUse,
     LlmOption,
     LlmOutline,
     LlmOutlineSection,
@@ -134,6 +136,8 @@ def _key(text: str, fallback: str) -> str:
 # A manual containing this phrase makes the fake model act out a rejected API key, so end-to-end
 # tests can cover what students see when the key fails (e2e/key-failure.spec.ts).
 REJECT_KEY_MARKER = "STEPWISE DEV REJECT THE KEY"
+FIGURE_LINE = re.compile(r"^(?P<id>fig\d+) \| after ", re.MULTILINE)
+STEP_LINE = re.compile(r"^(?P<id>s\d+_st\d+) \| ", re.MULTILINE)
 MATERIALS_LINE = re.compile(r"(?:Materials|Equipment|Apparatus)\s*:\s*(.+)", re.IGNORECASE)
 
 
@@ -146,6 +150,24 @@ class DevFakeGateway:
         return None
 
     def generate[T: BaseModel](self, request: ModelRequest[T]) -> ModelResult[T]:
+        if request.output_type is LlmFigurePicks:
+            # Every figure on the section's first step, so pages show figures locally; a real
+            # model is choosier.
+            first = STEP_LINE.search(request.task)
+            uses = (
+                [
+                    LlmFigureUse(step=first["id"], figure=m["id"])
+                    for m in FIGURE_LINE.finditer(request.task)
+                ]
+                if first
+                else []
+            )
+            usage = Usage(provider=Provider.ANTHROPIC, model="dev-fake")
+            return ModelResult(
+                output=request.output_type.model_validate(LlmFigurePicks(uses=uses).model_dump()),
+                usage=usage,
+            )
+        assert request.document is not None
         if REJECT_KEY_MARKER in request.document.view:
             # As long as a real rejected call takes, so the page sees the run under way first.
             time.sleep(0.8)
@@ -241,14 +263,13 @@ class DevFakeGateway:
             steps.append(
                 LlmStep(
                     key=key,
-                    kind=kind or ("input" if field_keys else "action"),  # type: ignore[arg-type]
                     title=textwrap.shorten(title, 80, placeholder="..."),
                     detail="",
                     safety=safety,
                     materials=[],
                     fields=field_keys,
                     source=source,
-                    duration_minutes=minutes,
+                    wait_minutes=minutes if kind == "wait" else 0,
                     during_wait=during_wait,
                 )
             )

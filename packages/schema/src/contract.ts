@@ -120,6 +120,7 @@ export interface SectionPublishedEvent {
  */
 export interface Section {
   fields: TemplateField[];
+  figures: Figure[];
   id: string;
   index: number;
   passages: Passage[];
@@ -560,6 +561,32 @@ export interface TableRow {
   label: string;
 }
 /**
+ * A picture or diagram from the manual, shown on the steps that use it (spec/Tech.md,
+ * Figures). PNG or JPEG.
+ *
+ * This interface was referenced by `ContractRoot`'s JSON-Schema
+ * via the `definition` "Figure".
+ */
+export interface Figure {
+  /**
+   * Blob path of the PNG.
+   */
+  blob: string;
+  /**
+   * The manual's caption, verbatim.
+   */
+  caption: string | null;
+  /**
+   * Height in pixels.
+   */
+  height: number;
+  id: string;
+  /**
+   * Width in pixels.
+   */
+  width: number;
+}
+/**
  * Text of a manual block cited by a step or field, so the student can check the source.
  *
  * This interface was referenced by `ContractRoot`'s JSON-Schema
@@ -586,6 +613,10 @@ export interface Step {
    */
   during_wait: string | null;
   field_ids: string[];
+  /**
+   * Figures (Section.figures) to show on this step.
+   */
+  figure_ids: string[];
   id: string;
   kind: StepKind;
   /**

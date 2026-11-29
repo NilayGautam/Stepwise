@@ -80,3 +80,15 @@ export async function fillStep(page: Page) {
     if ((await first.getAttribute("aria-checked")) !== "true") await first.click();
   }
 }
+
+/**
+ * Wait until React has hydrated every input on the page. A screenshot hides the caret by setting
+ * an inline style on inputs, and if that lands before hydration React reports a mismatch.
+ */
+export async function waitForHydration(page: Page) {
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll("input, textarea")].every((el) =>
+      Object.keys(el).some((key) => key.startsWith("__reactFiber$")),
+    ),
+  );
+}

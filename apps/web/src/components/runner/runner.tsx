@@ -14,6 +14,7 @@ import {
   Hourglass,
   ListChecks,
   Loader2,
+  Maximize2,
   Package,
   PenLine,
   RotateCcw,
@@ -30,13 +31,13 @@ import { PhoneCameraProvider, PhoneStatusIndicator } from "@/components/phone/ph
 import { RoomButton } from "@/components/rooms/room-dialog";
 import { HiddenSpaces, SpotsPrompt } from "@/components/spots/what-is-this";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTrigger } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip } from "@/components/ui/tooltip";
 import { api, errorMessage } from "@/lib/api";
 import { answerSummary } from "@/lib/answer-summary";
 import { PHASE_LABEL, type FlatStep, type LabState } from "@/lib/lab-types";
-import { formatMinutes, minutesLeft, timedSteps } from "@/lib/lab-time";
 import { cn } from "@/lib/utils";
 import { hasValue } from "@/lib/values";
 
@@ -96,10 +97,6 @@ export function Runner({ initial }: { initial: LabState }) {
   }, [next]);
 
   const doneCount = steps.filter((s) => runner.done.has(s.step.id)).length;
-  const left = useMemo(
-    () => minutesLeft(timedSteps(runner.sections), runner.done),
-    [runner.sections, runner.done],
-  );
   const processing = lab.template?.status === "processing";
   const back = (lab.folderId ? `/locker/${lab.folderId}` : "/locker") as Route;
 
@@ -138,9 +135,6 @@ export function Runner({ initial }: { initial: LabState }) {
                   ) : (
                     "Preparing your steps"
                   )}
-                  {left !== null && doneCount < steps.length && !processing ? (
-                    <span className="hidden sm:inline"> · {formatMinutes(left)} left</span>
-                  ) : null}
                 </span>
                 <SaveIndicator state={runner.saveState} />
                 <PhoneStatusIndicator />
@@ -437,7 +431,11 @@ function Passages({ item }: { item: FlatStep }) {
  */
 function StepKind({ item }: { item: FlatStep }) {
   const { step, fields } = item;
-  const minutes = step.duration_minutes ? `About ${Math.round(step.duration_minutes)} min` : null;
+  // Only a wait's time is shown: it is the manual's own number, not an estimate.
+  const minutes =
+    step.kind === "wait" && step.duration_minutes
+      ? `${Math.round(step.duration_minutes)} min`
+      : null;
   const pictures = fields.length > 0 && fields.every((f) => f.type === "image");
   const kind = fields.length
     ? {
@@ -471,6 +469,72 @@ function StepKind({ item }: { item: FlatStep }) {
         </span>
       ) : null}
     </p>
+  );
+}
+
+/**
+ * The manual's own pictures for this step: on white like the page they came from, with the
+ * manual's caption in its own typeface. Tapping one opens it full size.
+ */
+function Figures({ item, assetUrls }: { item: FlatStep; assetUrls: Record<string, string> }) {
+  // Templates prepared before figures existed have none.
+  const ids = (item.step.figure_ids as string[] | undefined) ?? [];
+  const all = (item.section.figures as FlatStep["section"]["figures"] | undefined) ?? [];
+  const figures = ids
+    .map((id) => all.find((f) => f.id === id))
+    .filter((f): f is NonNullable<typeof f> => f !== undefined && Boolean(assetUrls[f.blob]));
+  if (figures.length === 0) return null;
+  // Thumbnails keep the step quick to read; the full picture is one tap away.
+  return (
+    <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+      {figures.map((f) => {
+        const caption = f.caption ?? "Picture from the manual";
+        return (
+          <li key={f.id}>
+            <Dialog>
+              <DialogTrigger
+                className="group flex w-full items-center gap-4 rounded-sm border border-line-strong bg-surface p-2 text-left transition-colors hover:border-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+                aria-label={`Show full size: ${caption}`}
+              >
+                <span className="flex h-20 w-28 shrink-0 items-center justify-center overflow-hidden bg-white p-1">
+                  {/* A short-lived storage link; next/image can't optimize it. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={assetUrls[f.blob]}
+                    alt=""
+                    width={f.width}
+                    height={f.height}
+                    className="max-h-full max-w-full object-contain"
+                  />
+                </span>
+                <span className="grid min-w-0 gap-1">
+                  <span className="line-clamp-2 font-manual text-body leading-snug text-ink">
+                    {caption}
+                  </span>
+                  <span className="flex items-center gap-1 text-caption text-ink-muted group-hover:text-ink">
+                    <Maximize2 className="size-3.5" aria-hidden="true" />
+                    Full size
+                  </span>
+                </span>
+              </DialogTrigger>
+              <DialogContent className="max-w-4xl">
+                <DialogHeader title={<span className="font-manual text-title">{caption}</span>} />
+                <div className="bg-white p-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={assetUrls[f.blob]}
+                    alt={caption}
+                    width={f.width}
+                    height={f.height}
+                    className="mx-auto max-h-[75dvh] w-auto object-contain"
+                  />
+                </div>
+              </DialogContent>
+            </Dialog>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -681,6 +745,7 @@ function StepCard({
             </p>
           </div>
         ) : null}
+        <Figures item={item} assetUrls={runner.lab.assetUrls} />
         <Materials labId={runner.lab.id} item={item} />
         <EarlierAnswers runner={runner} item={item} onGo={onGo} />
 

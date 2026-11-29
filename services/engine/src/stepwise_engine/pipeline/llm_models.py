@@ -99,7 +99,6 @@ class LlmTable(_M):
 
 class LlmStep(_M):
     key: str
-    kind: Literal["action", "input", "wait"]
     title: str = Field(description="Short imperative instruction, at most 12 words.")
     detail: str = Field(description="At most two short sentences, or ''.")
     safety: str = Field(description="A safety note quoted from the manual, or ''.")
@@ -108,7 +107,9 @@ class LlmStep(_M):
     )
     fields: list[str] = Field(description="Field keys (this section) or ids (earlier sections).")
     source: list[str] = Field(description="Block ids this step comes from.")
-    duration_minutes: float = Field(description="Realistic estimate in minutes, or 0 if unknown.")
+    wait_minutes: float = Field(
+        description="For passive waiting, the waiting time the manual gives; else 0."
+    )
     during_wait: str = Field(
         description="Key of an earlier wait step in this section that this step can safely be "
         "done during, or ''."
@@ -126,3 +127,16 @@ class LlmSection(_M):
     tables: list[LlmTable] = Field(description="Layout for every table field.")
     steps: list[LlmStep]
     unused_candidates: list[LlmUnused]
+
+
+# The figure pass: a small separate call (``pipeline/figures.py``), so the section schema stays
+# inside the structured-output grammar limit.
+
+
+class LlmFigureUse(_M):
+    step: str = Field(description="Step id.")
+    figure: str = Field(description="Figure id.")
+
+
+class LlmFigurePicks(_M):
+    uses: list[LlmFigureUse]
