@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { fillStep, shots, signUpAndVerify, uniqueManual } from "./helpers";
+import { fillStep, screenshot, shots, signUpAndVerify, uniqueManual } from "./helpers";
 
 test("a student uploads a manual, works through it, and downloads the filled original", async ({
   page,
@@ -13,7 +13,7 @@ test("a student uploads a manual, works through it, and downloads the filled ori
   });
   page.on("pageerror", (err) => problems.push(`pageerror: ${err.message}`));
   const shot = (name: string) =>
-    page.screenshot({
+    screenshot(page, {
       path: `${shots}/${project}-${name}.png`,
       fullPage: true,
       animations: "disabled",

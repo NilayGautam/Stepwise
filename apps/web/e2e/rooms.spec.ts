@@ -2,7 +2,7 @@ import path from "node:path";
 
 import { expect, test } from "@playwright/test";
 
-import { shots, signUpAndVerify } from "./helpers";
+import { screenshot, shots, signUpAndVerify } from "./helpers";
 
 // The plain fixture: after its first run it is prepared already, so this test costs nothing.
 const manual = path.resolve(import.meta.dirname, "../../../fixtures/manuals/chem-titration.docx");
@@ -36,7 +36,7 @@ test("a room code opens one lab on a shared computer without signing in", async 
   const codeText = await page.getByText(/^[2-9A-Z]{4}-[2-9A-Z]{4}$/).textContent();
   const code = codeText ?? "";
   expect(code).toMatch(/^[2-9A-Z]{4}-[2-9A-Z]{4}$/);
-  await page.screenshot({ path: `${shots}/${project}-rooms-01-code.png`, animations: "disabled" });
+  await screenshot(page, { path: `${shots}/${project}-rooms-01-code.png`, animations: "disabled" });
   await page.keyboard.press("Escape");
 
   // A lab computer: no account. A wrong answer is refused and counted.
@@ -56,7 +56,10 @@ test("a room code opens one lab on a shared computer without signing in", async 
   await guest.getByRole("button", { name: "Open the lab" }).click();
   await expect(guest.getByText(/4 tries left/)).toBeVisible();
   await guest.getByLabel("Name of my first lab partner?").fill("  okafor ");
-  await guest.screenshot({ path: `${shots}/${project}-rooms-02-join.png`, animations: "disabled" });
+  await screenshot(guest, {
+    path: `${shots}/${project}-rooms-02-join.png`,
+    animations: "disabled",
+  });
   await guest.getByRole("button", { name: "Open the lab" }).click();
 
   // Only that lab opens: the runner, without the Locker or the room controls.
@@ -65,7 +68,7 @@ test("a room code opens one lab on a shared computer without signing in", async 
   await expect(guest.getByRole("button", { name: "Done on this computer" })).toBeVisible();
   await expect(guest.getByRole("link", { name: "Back to Lab Locker" })).toHaveCount(0);
   await expect(guest.getByRole("button", { name: "Open on another computer" })).toHaveCount(0);
-  await guest.screenshot({
+  await screenshot(guest, {
     path: `${shots}/${project}-rooms-03-guest.png`,
     fullPage: true,
     animations: "disabled",
@@ -103,7 +106,7 @@ test("a room code opens one lab on a shared computer without signing in", async 
   // The guest's step shows as progress on the owner's Locker card.
   await page.goto("/locker");
   await expect(page.getByText(/1 of \d+ steps/)).toBeVisible();
-  await page.screenshot({
+  await screenshot(page, {
     path: `${shots}/${project}-rooms-05-locker-progress.png`,
     animations: "disabled",
   });
@@ -111,7 +114,7 @@ test("a room code opens one lab on a shared computer without signing in", async 
   // Settings lists the open room so it can be closed from there too.
   await page.goto("/settings");
   await expect(page.getByText(code)).toBeVisible();
-  await page.screenshot({
+  await screenshot(page, {
     path: `${shots}/${project}-rooms-04-settings.png`,
     fullPage: true,
     animations: "disabled",
@@ -152,7 +155,7 @@ test("a lab computer can be approved from the owner's phone instead", async ({
   await expect(shown).toBeVisible();
   const code = (await shown.textContent()) ?? "";
   expect(code).toMatch(/^[2-9A-Z]{6}$/);
-  await computer.screenshot({
+  await screenshot(computer, {
     path: `${shots}/${project}-rooms-06-phone-code.png`,
     animations: "disabled",
   });
@@ -162,7 +165,7 @@ test("a lab computer can be approved from the owner's phone instead", async ({
   await phone.getByRole("button", { name: "Continue" }).click();
   await expect(phone.getByText(/is waiting/)).toBeVisible();
   await phone.getByRole("radio", { name: "Lab 4: Titration" }).check();
-  await phone.screenshot({
+  await screenshot(phone, {
     path: `${shots}/${project}-rooms-07-approve.png`,
     animations: "disabled",
   });
