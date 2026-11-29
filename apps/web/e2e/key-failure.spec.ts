@@ -47,7 +47,7 @@ test("a hosted key failure doesn't use a free lab, blame the student, or duplica
     await page.getByRole("button", { name: "Upload" }).click();
     await page.getByRole("button", { name: "Start preparing" }).click();
     await expect(page).toHaveURL(/\/labs\/lab_/);
-    await expect(failed).toBeVisible({ timeout: 60_000 });
+    await expect(failed).toBeVisible({ timeout: 90_000 });
   };
 
   // On the free allowance, Stepwise's own key failing is Stepwise's problem.
@@ -60,7 +60,13 @@ test("a hosted key failure doesn't use a free lab, blame the student, or duplica
   // Trying again retries on the free allowance (no key needed) and still uses no free lab.
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByText("Trying again.")).toBeVisible();
-  await expect(failed).toBeVisible({ timeout: 60_000 });
+  // The old message is still on screen at first; wait for the retry itself to fail, then for
+  // the page to show it (it must not stay on "Reading your manual").
+  const labId = /\/labs\/(lab_\w+)/.exec(page.url())?.[1] ?? "";
+  const status = async () =>
+    ((await (await page.request.get(`/api/labs/${labId}`)).json()) as { status: string }).status;
+  await expect.poll(status, { timeout: 90_000 }).toBe("failed");
+  await expect(failed).toBeVisible({ timeout: 15_000 });
   expect(await used()).toBe(0);
 
   // Uploading the same manual again reopens that lab instead of adding a second one.

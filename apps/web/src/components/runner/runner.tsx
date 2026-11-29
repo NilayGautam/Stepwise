@@ -14,6 +14,8 @@ import {
   Hourglass,
   ListChecks,
   Loader2,
+  Package,
+  PenLine,
   RotateCcw,
   ShieldAlert,
   X,
@@ -21,7 +23,7 @@ import {
 import type { Route } from "next";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 
 import { PhoneCameraProvider, PhoneStatusIndicator } from "@/components/phone/phone-camera";
@@ -32,6 +34,7 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip } from "@/components/ui/tooltip";
 import { api, errorMessage } from "@/lib/api";
+import { answerSummary } from "@/lib/answer-summary";
 import { PHASE_LABEL, type FlatStep, type LabState } from "@/lib/lab-types";
 import { formatMinutes, minutesLeft, timedSteps } from "@/lib/lab-time";
 import { cn } from "@/lib/utils";
@@ -369,6 +372,18 @@ function Overview({
                         {isDone ? <Check className="size-4" strokeWidth={3} /> : item.index + 1}
                       </span>
                       <span className="min-w-0 flex-1">{item.step.title}</span>
+                      {item.fields.length ? (
+                        <>
+                          <PenLine
+                            aria-hidden="true"
+                            className={cn(
+                              "mt-0.5 size-3.5 shrink-0",
+                              active ? "text-hl-ink" : "text-pen",
+                            )}
+                          />
+                          <span className="sr-only">(to write down)</span>
+                        </>
+                      ) : null}
                       {needsCheck(runner, item.fields) ? (
                         <AlertTriangle
                           className="mt-0.5 size-3.5 shrink-0 text-pink-ink"
@@ -416,6 +431,200 @@ function Passages({ item }: { item: FlatStep }) {
   );
 }
 
+/**
+ * What kind of step this is, in words: steps that collect answers say so in ballpoint blue (the
+ * student's ink), so they stand apart from steps that are only something to do or read.
+ */
+function StepKind({ item }: { item: FlatStep }) {
+  const { step, fields } = item;
+  const minutes = step.duration_minutes ? `About ${Math.round(step.duration_minutes)} min` : null;
+  const pictures = fields.length > 0 && fields.every((f) => f.type === "image");
+  const kind = fields.length
+    ? {
+        icon: <PenLine className="size-4" />,
+        text: pictures
+          ? fields.length === 1
+            ? "Add a picture"
+            : `Add ${fields.length} pictures`
+          : fields.length === 1
+            ? "Write down 1 answer"
+            : `Write down ${fields.length} answers`,
+        tone: "text-pen",
+      }
+    : step.kind === "wait"
+      ? { icon: <Hourglass className="size-4" />, text: "Wait", tone: "text-ink" }
+      : {
+          icon: <Check className="size-4" />,
+          text: "Nothing to write down",
+          tone: "text-ink-muted",
+        };
+  return (
+    <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-small">
+      <span className={cn("flex items-center gap-1.5 font-semibold", kind.tone)}>
+        {kind.icon}
+        {kind.text}
+      </span>
+      {minutes ? (
+        <span className="flex items-center gap-1.5 text-ink-muted">
+          <Clock className="size-4" />
+          {minutes}
+        </span>
+      ) : null}
+    </p>
+  );
+}
+
+const TICKS_EVENT = "stepwise:materials";
+
+function subscribeTicks(onChange: () => void) {
+  window.addEventListener(TICKS_EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(TICKS_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+function readTicks(key: string): string {
+  try {
+    return localStorage.getItem(key) ?? "[]";
+  } catch {
+    return "[]";
+  }
+}
+
+/**
+ * The equipment and materials a step needs, as a checklist ticked off at the bench. Ticks stay
+ * on this device only.
+ */
+function Materials({ labId, item }: { labId: string; item: FlatStep }) {
+  // Templates prepared before materials existed have none.
+  const items = (item.step.materials as string[] | undefined) ?? [];
+  const storageKey = `stepwise:materials:${labId}:${item.step.id}`;
+  const raw = useSyncExternalStore(
+    subscribeTicks,
+    () => readTicks(storageKey),
+    () => "[]",
+  );
+  const ticked = useMemo(() => {
+    try {
+      return new Set(JSON.parse(raw) as string[]);
+    } catch {
+      return new Set<string>();
+    }
+  }, [raw]);
+  if (items.length === 0) return null;
+  const toggle = (name: string) => {
+    const next = new Set(ticked);
+    if (next.has(name)) next.delete(name);
+    else next.add(name);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify([...next]));
+    } catch {
+      // Private browsing: the ticks just don't survive a reload.
+    }
+    window.dispatchEvent(new Event(TICKS_EVENT));
+  };
+  return (
+    <section
+      aria-labelledby={`${item.step.id}-materials`}
+      className="mt-8 bg-surface-sunken px-5 py-4"
+    >
+      <h2
+        id={`${item.step.id}-materials`}
+        className="flex items-center gap-2 text-small font-semibold text-ink"
+      >
+        <Package className="size-4" />
+        You&apos;ll need
+        <span className="ml-auto font-mono text-micro font-normal text-ink-muted tabular">
+          {items.filter((name) => ticked.has(name)).length}/{items.length}
+        </span>
+      </h2>
+      <ul className="mt-2 grid gap-x-6 sm:grid-cols-2">
+        {items.map((name) => {
+          const on = ticked.has(name);
+          return (
+            <li key={name}>
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={on}
+                onClick={() => toggle(name)}
+                className="flex min-h-11 w-full items-center gap-3 text-left text-lead leading-snug"
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "grid size-5 shrink-0 place-items-center rounded-xs border-[1.5px] bg-paper",
+                    on ? "border-pen" : "border-ink",
+                  )}
+                >
+                  {on ? <Check className="size-3.5 text-pen" strokeWidth={3} /> : null}
+                </span>
+                <span className={on ? "text-ink-muted" : "text-ink"}>{name}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/**
+ * Answers collected in an earlier section that this step only uses, such as the measurements a
+ * calculation works from: shown as what the student wrote, with a way back to change them.
+ */
+function EarlierAnswers({
+  runner,
+  item,
+  onGo,
+}: {
+  runner: LabRunner;
+  item: FlatStep;
+  onGo: (index: number) => void;
+}) {
+  if (item.uses.length === 0) return null;
+  return (
+    <section aria-labelledby={`${item.step.id}-uses`} className="mt-8 bg-surface-sunken px-5 py-4">
+      <h2 id={`${item.step.id}-uses`} className="text-small font-semibold text-ink">
+        Uses your earlier answers
+      </h2>
+      <ul className="mt-3 grid gap-3">
+        {item.uses.map(({ field, home }) => {
+          const summary = answerSummary(field, runner.values[field.id]?.value);
+          return (
+            <li
+              key={field.id}
+              className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5"
+            >
+              <span className="min-w-0 text-body text-ink">{field.label}</span>
+              <span className="flex items-baseline gap-3">
+                {summary ? (
+                  <span className="text-lead text-pen">{summary}</span>
+                ) : (
+                  <span className="text-body text-ink-muted">Not filled in yet</span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => onGo(home)}
+                  className="shrink-0 text-caption font-semibold text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-ink"
+                >
+                  {summary ? "Change" : "Fill in"}
+                  <span className="sr-only">
+                    {" "}
+                    {field.label} at step {home + 1}
+                  </span>
+                </button>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 function StepCard({
   runner,
   item,
@@ -455,22 +664,13 @@ function StepCard({
         <h1
           ref={heading}
           tabIndex={-1}
-          className="font-display text-heading leading-[1.08] text-ink outline-none sm:text-page"
+          className="font-display text-title-lg leading-[1.2] text-ink outline-none"
         >
           <span className={isDone ? undefined : "hl"}>{step.title}</span>
         </h1>
-        {step.duration_minutes ? (
-          <p className="mt-3 flex items-center gap-1.5 text-caption text-ink-muted">
-            {step.kind === "wait" ? (
-              <Hourglass className="size-3.5" />
-            ) : (
-              <Clock className="size-3.5" />
-            )}
-            About {Math.round(step.duration_minutes)} min
-          </p>
-        ) : null}
+        <StepKind item={item} />
         {step.detail ? (
-          <p className="mt-4 text-lead leading-relaxed text-ink-muted">{step.detail}</p>
+          <p className="mt-5 max-w-[38rem] text-title leading-normal text-ink">{step.detail}</p>
         ) : null}
         {step.safety ? (
           // The manual's own caution, word for word, under a pink highlighter stroke.
@@ -481,13 +681,19 @@ function StepCard({
             </p>
           </div>
         ) : null}
+        <Materials labId={runner.lab.id} item={item} />
+        <EarlierAnswers runner={runner} item={item} onGo={onGo} />
 
         {step.kind === "wait" && step.duration_minutes ? (
           <WaitTimer labId={runner.lab.id} item={item} during={during} onGo={onGo} />
         ) : null}
 
         {fields.length ? (
-          <div className="mt-8 grid gap-8 border-t-2 border-ink pt-6">
+          // The answers: under a ballpoint-blue rule, because this is where the student writes.
+          <section
+            aria-label="Your answers"
+            className="mt-10 grid gap-8 border-t-2 border-pen pt-6"
+          >
             {fields.map((f) => (
               <FieldInput
                 key={f.id}
@@ -498,10 +704,10 @@ function StepCard({
                 fieldsById={allFields}
               />
             ))}
-          </div>
+          </section>
         ) : null}
 
-        <div className="mt-5">
+        <div className="mt-8">
           <button
             type="button"
             onClick={() => setShowSource((v) => !v)}

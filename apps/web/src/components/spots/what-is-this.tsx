@@ -130,11 +130,14 @@ function Answers({
   field,
   current,
   disabled,
+  onTint = false,
   onAnswer,
 }: {
   field: TemplateField;
   current?: SpotDecision;
   disabled?: boolean;
+  /** On the pink panel the paper fill already sets each option apart; no outline needed. */
+  onTint?: boolean;
   onAnswer: (decision: SpotDecision) => void;
 }) {
   return (
@@ -153,7 +156,9 @@ function Answers({
               "flex min-h-12 items-center gap-3 rounded-xs border px-3.5 py-2 text-left transition-colors disabled:cursor-default disabled:opacity-60",
               on
                 ? "border-pen bg-pen-soft text-ink"
-                : "border-line-strong bg-surface text-ink hover:border-ink",
+                : onTint
+                  ? "border-transparent bg-paper text-ink hover:border-ink"
+                  : "border-line-strong bg-surface text-ink hover:border-ink",
             )}
           >
             <Icon className={cn("size-5 shrink-0", on ? "text-pen" : "text-ink-muted")} />
@@ -188,6 +193,7 @@ export function SpotQuestion({ field, runner }: { field: TemplateField; runner: 
       <Answers
         field={field}
         disabled={runner.readOnly}
+        onTint
         onAnswer={(d) => void runner.decide(field.id, d)}
       />
     </section>

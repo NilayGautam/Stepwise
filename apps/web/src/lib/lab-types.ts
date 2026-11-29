@@ -50,7 +50,13 @@ export type FlatStep = {
   step: Section["steps"][number];
   section: Section;
   index: number;
+  /** The answers this step collects. */
   fields: TemplateField[];
+  /**
+   * Answers from an earlier section that this step only uses (a calculation's inputs, say),
+   * with the index of the step that collects each one.
+   */
+  uses: { field: TemplateField; home: number }[];
 };
 
 export const PHASE_LABEL: Record<Section["phase"], string> = {
@@ -62,18 +68,33 @@ export const PHASE_LABEL: Record<Section["phase"], string> = {
 
 export function flattenSteps(sections: Section[]): FlatStep[] {
   const fields = new Map<string, TemplateField>();
-  for (const s of sections) for (const f of s.fields) fields.set(f.id, f);
+  const sectionOf = new Map<string, string>();
+  for (const s of sections) {
+    for (const f of s.fields) {
+      fields.set(f.id, f);
+      sectionOf.set(f.id, s.id);
+    }
+  }
+  const home = new Map<string, number>(); // field id -> the first step that lists it
   const out: FlatStep[] = [];
   for (const section of sections) {
     for (const step of section.steps) {
-      out.push({
-        step,
-        section,
-        index: out.length,
-        fields: step.field_ids
-          .map((id) => fields.get(id))
-          .filter((f): f is TemplateField => f !== undefined),
-      });
+      const index = out.length;
+      const item: FlatStep = { step, section, index, fields: [], uses: [] };
+      for (const id of step.field_ids) {
+        const field = fields.get(id);
+        if (!field) continue;
+        const first = home.get(id);
+        // An answer collected in an earlier section is only used here. Listed again in its own
+        // section (a "repeat for trials 2 and 3" step), it is still collected here.
+        if (first !== undefined && sectionOf.get(id) !== section.id) {
+          item.uses.push({ field, home: first });
+        } else {
+          item.fields.push(field);
+          if (first === undefined) home.set(id, index);
+        }
+      }
+      out.push(item);
     }
   }
   return out;

@@ -99,6 +99,18 @@ A room lets them open one lab there with a room code and the answer to their own
   "Done on this computer" (and signing out) refuse while answers are still waiting to be sent, then delete everything Stepwise kept in that browser: cached pages, the outbox, and timers.
 - Decision: [ADR 0006](adr/0006-room-codes-for-shared-computers.md).
 
+### Reading a step at the bench
+
+- **Step kinds are visible.**
+  Under each step's title a line says what it asks for: "Write down 2 answers" in ballpoint blue for steps that collect answers, "Wait", or "Nothing to write down"; steps that collect answers also carry a blue pen in the step list.
+- **Equipment and materials (`Step.materials`).**
+  The model lists the equipment and materials the manual names for a step, as short names with sizes and amounts, on the step where they are first gathered or used (prompt 2026-11-29.1); the engine trims and de-duplicates them.
+  The runner shows them as a "You'll need" checklist whose ticks stay on the device.
+  Templates prepared earlier have none.
+- **Answers a step only uses.**
+  When a step lists a field collected in an earlier section (a calculation's measurements), the runner shows it under "Uses your earlier answers" with the student's answer and a link back to the step that collects it, instead of a second input.
+  A field listed again in its own section (a "repeat for trials 2 and 3" step) is still collected there.
+
 ### Fastest path (v2)
 
 - **Wait steps** carry their waiting time.

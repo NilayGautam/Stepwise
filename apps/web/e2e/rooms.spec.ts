@@ -31,7 +31,7 @@ test("a room code opens one lab on a shared computer without signing in", async 
   // The owner makes a room code with a secret question.
   await page.getByRole("button", { name: "Open on another computer" }).click();
   await page.getByLabel("Secret question").fill("Name of my first lab partner?");
-  await page.getByLabel("Answer").fill("Okafor");
+  await page.getByRole("dialog").getByLabel("Answer", { exact: true }).fill("Okafor");
   await page.getByRole("button", { name: "Make a room code" }).click();
   const codeText = await page.getByText(/^[2-9A-Z]{4}-[2-9A-Z]{4}$/).textContent();
   const code = codeText ?? "";

@@ -331,8 +331,9 @@ Every text size comes from one named scale of thirteen steps, defined as `--text
 - **Display** (800, `display` from 1280px, `display-md` from 640px, `headline` on phones, line-height 0.95): the landing hero headline only, with its key phrase highlighted.
 - **Display Small** (800, `display-sm`, line-height 0.95): the closing call-to-action headline on the landing page from 640px, `page` on phones.
 - **Headline** (800, `headline` from 640px, `page` on phones, line-height 1): landing section heads.
-- **Heading** (800, `heading`, rising to `page` from 640px for the step title, line-height 1.05-1.08): the runner's current step title and its end-of-lab states.
-- **Title** (800, `title` and `title-lg`, line-height 1.15-1.2): lab card names and the step list's header at `title`; dialog titles and landing definition terms at `title-lg`.
+- **Heading** (800, `heading`, line-height 1.05-1.08): the runner's end-of-lab states.
+- **Title** (800, `title` and `title-lg`, line-height 1.15-1.2): lab card names and the step list's header at `title`; the runner's current step title, dialog titles and landing definition terms at `title-lg`.
+- **Step instruction** (400, `title`, line-height 1.5, ink): a step's detail in the runner, at reading size for the bench, at most 38rem wide.
 - **Lead** (400, `lead`, line-height 1.625): landing subcopy, step details, answers in blanks (numbers in Geist Mono), safety notes in Tinos, and the wordmark and runner lab name in the display voice.
 - **Body** (400, `body`, line-height about 1.6): interface copy and option text, with tabular numerals on by default; quoted source passages in Tinos.
 - **Small** (`small`): step list rows, button text, boxed option labels, the search field.
@@ -347,6 +348,7 @@ Never set Stepwise's interface copy in Tinos, and never paraphrase a manual quot
 A new size means a new named step, not an arbitrary pixel value.
 
 **The Highlighted Headline Rule.** The current step's title carries a highlighter mark, and drops it once the step is done.
+The title stays at `title-lg`: a highlighter mark is for emphasis at reading sizes, and a solid fluorescent band behind display-size type is tiring to look at.
 
 ### Email
 Transactional email (`src/server/email.ts`) is outside the web scale's mechanism, because email HTML cannot read CSS variables, but it uses the same values written inline.
@@ -434,6 +436,14 @@ The move dialog's chosen destination uses the same inverse ink row.
 
 ### Menus
 The user menu's active theme is a sunken row with semibold ink text.
+
+### Runner Step
+- **Step kind:** a `small` line under the title says what the step asks for. Steps that collect answers say "Write down 2 answers" in semibold ballpoint blue with a pen icon, because blue is the student's writing; waits say "Wait" in ink; everything else says "Nothing to write down" in muted ink. Durations sit on the same line.
+- **Answers:** a step's answer blanks sit under a 2px ballpoint-blue rule, the only rule on the step, so where to write is unmistakable.
+- **Step list:** rows for steps that collect answers carry a small blue pen at the right.
+- **You'll need:** the equipment and materials the manual names for a step, as a checklist on the sunken surface with no border: `lead` items with 20px square ink boxes that tick in blue, and a mono count. Ticks are kept on the device.
+- **Uses your earlier answers:** answers from an earlier section that a step only uses (a calculation's measurements) are listed on the sunken surface as label, the answer in blue, and a "Change" link back to the step that collects them, instead of repeating their inputs.
+- **Calculate:** a secondary "Calculate from your data" button with the spelled-out formula behind a "How it's worked out" disclosure, never a bordered box.
 
 ### Free-Labs Meter
 A small bordered panel with a row of rounded pips, ink for labs still available and toner rule for labs used, with a mono count.

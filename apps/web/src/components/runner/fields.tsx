@@ -57,7 +57,7 @@ export function FieldInput(props: Props) {
   return (
     <div className="grid gap-2.5" data-field={field.id}>
       <div className="flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="text-body font-semibold text-ink">
+        <label htmlFor={id} className="text-lead font-semibold text-ink">
           {field.label}
           {!field.required ? (
             <span className="ml-1.5 text-caption font-normal text-ink-faint">optional</span>
@@ -219,8 +219,8 @@ function NumberControl({
       </div>
       <FieldError message={error} />
       {canCalculate && field.formula ? (
-        <div className="border border-line-strong p-3">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="grid gap-2">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <Button
               size="sm"
               variant="secondary"
@@ -229,11 +229,17 @@ function NumberControl({
               }
             >
               <Calculator />
-              Calculate
+              Calculate from your data
             </Button>
-            <span className="min-w-0 flex-1 text-caption text-ink-muted">
-              From your data: {describeFormula(field.formula.expression, fieldsById)}
-            </span>
+            {/* The formula spelled out is long; it is there to check, not to read every time. */}
+            <details className="group min-w-0 flex-1 text-caption text-ink-muted">
+              <summary className="cursor-pointer list-none font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink [&::-webkit-details-marker]:hidden">
+                How it&apos;s worked out
+              </summary>
+              <p className="mt-2 leading-relaxed">
+                {describeFormula(field.formula.expression, fieldsById)}
+              </p>
+            </details>
           </div>
           {preview ? (
             preview.ok ? (
