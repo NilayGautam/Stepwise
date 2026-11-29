@@ -24,7 +24,10 @@ export default async function LabLayout({
     return (
       <div data-room-guest="">
         <GuestBar />
-        <LabAccessProvider guest>{children}</LabAccessProvider>
+        {/* The owner's view gets its main landmark from the app shell. */}
+        <main>
+          <LabAccessProvider guest>{children}</LabAccessProvider>
+        </main>
       </div>
     );
   }

@@ -198,7 +198,7 @@ export function Runner({ initial }: { initial: LabState }) {
             <Overview runner={runner} index={index} onSelect={go} />
           </aside>
 
-          <main className="min-w-0 flex-1 pb-32 pt-6 sm:pt-10">
+          <div className="min-w-0 flex-1 pb-32 pt-6 sm:pt-10">
             <div className="mx-auto max-w-2xl">
               <Banners runner={runner} />
               <SpotsPrompt runner={runner} />
@@ -225,7 +225,7 @@ export function Runner({ initial }: { initial: LabState }) {
                 />
               )}
             </div>
-          </main>
+          </div>
         </div>
 
         {overviewOpen ? (
@@ -620,7 +620,10 @@ function Banners({ runner }: { runner: LabRunner }) {
                 ) : null}
                 <RetryButton
                   labId={lab.id}
-                  mode={f.cause === "provider_key" ? "byok" : "hosted"}
+                  // Retry the way it was started: a fixed key, or the free allowance.
+                  mode={
+                    f.cause === "provider_key" ? "byok" : (lab.template.lastRunMode ?? "hosted")
+                  }
                   onDone={() => void runner.refresh()}
                 />
               </div>
@@ -651,7 +654,7 @@ function RetryButton({
         setBusy(true);
         try {
           await api(`/api/labs/${labId}/process`, { body: { mode, retry: true } });
-          toast.success("Trying again. This doesn't use a free lab.");
+          toast.success("Trying again.");
           onDone();
         } catch (error) {
           toast.error(errorMessage(error));

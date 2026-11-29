@@ -15,7 +15,13 @@ from dataclasses import dataclass
 
 from pydantic import BaseModel
 
-from stepwise_engine.llm.gateway import ModelChoice, ModelPricing, ModelRequest, ModelResult
+from stepwise_engine.llm.gateway import (
+    ModelChoice,
+    ModelPricing,
+    ModelRequest,
+    ModelResult,
+    ProviderKeyError,
+)
 from stepwise_engine.pipeline.llm_models import (
     LlmChoice,
     LlmField,
@@ -124,6 +130,11 @@ def _key(text: str, fallback: str) -> str:
     return (k or fallback)[:30]
 
 
+# A manual containing this phrase makes the fake model act out a rejected API key, so end-to-end
+# tests can cover what students see when the key fails (e2e/key-failure.spec.ts).
+REJECT_KEY_MARKER = "STEPWISE DEV REJECT THE KEY"
+
+
 class DevFakeGateway:
     @property
     def choice(self) -> ModelChoice:
@@ -133,6 +144,8 @@ class DevFakeGateway:
         return None
 
     def generate[T: BaseModel](self, request: ModelRequest[T]) -> ModelResult[T]:
+        if REJECT_KEY_MARKER in request.document.view:
+            raise ProviderKeyError("The API key was rejected. Check that it is correct.")
         blocks, cands = _parse_view(request.document.view)
         if request.output_type is LlmOutline:
             out: BaseModel = self._outline(blocks)

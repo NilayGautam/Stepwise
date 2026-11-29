@@ -24,7 +24,9 @@ from stepwise_engine.pipeline.build import Published, build_section, during_wait
 from stepwise_engine.pipeline.llm_models import LlmField, LlmSection, LlmStep, LlmUnused
 from stepwise_engine.pipeline.process import Deps, run_ingest_job
 from stepwise_engine.schema import (
+    ByokCredentials,
     CompletedEvent,
+    EncryptedKey,
     FailedEvent,
     FailureCause,
     FieldType,
@@ -33,6 +35,7 @@ from stepwise_engine.schema import (
     IngestResult,
     OutlineSection,
     Phase,
+    Provider,
     SectionPublishedEvent,
 )
 from stepwise_engine.settings import Settings
@@ -125,20 +128,39 @@ def test_retry_resumes_from_first_unpublished_section(tmp_path: Path, manuals: P
     assert isinstance(retry_sink.events[-1], CompletedEvent)
 
 
-def test_key_errors_are_reported_as_fixable(tmp_path: Path, manuals: Path) -> None:
+def _bad_key(_n: int, _r: ModelRequest[BaseModel]) -> None:
+    raise ProviderKeyError("The API key was rejected. Check that it is correct.")
+
+
+def test_a_students_key_error_is_reported_as_fixable(tmp_path: Path, manuals: Path) -> None:
     store, sink = LocalBlobStore(tmp_path), MemorySink()
-
-    def bad_key(_n: int, _r: ModelRequest[BaseModel]) -> None:
-        raise ProviderKeyError("The API key was rejected. Check that it is correct.")
-
-    run_ingest_job(
-        _job(store, manuals, "physics-pendulum.pdf"), _deps(store, sink, ScriptedGateway(bad_key))
+    job = _job(store, manuals, "physics-pendulum.pdf").model_copy(
+        update={
+            "credentials": ByokCredentials(
+                provider=Provider.ANTHROPIC,
+                key=EncryptedKey(kid="k", wrapped_key="w", iv="i", ciphertext="c"),
+            )
+        }
     )
+    run_ingest_job(job, _deps(store, sink, ScriptedGateway(_bad_key)))
     event = sink.events[-1]
     assert isinstance(event, FailedEvent)
     assert event.cause == FailureCause.PROVIDER_KEY
     assert event.retryable
     assert "rejected" in event.message
+
+
+def test_a_hosted_key_error_is_not_blamed_on_the_student(tmp_path: Path, manuals: Path) -> None:
+    store, sink = LocalBlobStore(tmp_path), MemorySink()
+    run_ingest_job(
+        _job(store, manuals, "physics-pendulum.pdf"), _deps(store, sink, ScriptedGateway(_bad_key))
+    )
+    event = sink.events[-1]
+    assert isinstance(event, FailedEvent)
+    assert event.cause == FailureCause.PROVIDER
+    assert event.code == "hosted_unavailable"
+    assert event.retryable
+    assert "API key was rejected" not in event.message
 
 
 def test_unreadable_document_fails_cleanly(tmp_path: Path) -> None:

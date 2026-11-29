@@ -14,7 +14,15 @@ import { labStatus, type LabStatus } from "@/lib/status";
 import { applySpotDecisions, decisionAllowed, type SpotDecision } from "@/lib/spots";
 import { hasValue, validateValue, type FieldValue } from "@/lib/values";
 
-import { blobProperties, downloadUrl, enqueue, readBlob, uploadUrl, viewUrl } from "./azure";
+import {
+  blobProperties,
+  deleteBlob,
+  downloadUrl,
+  enqueue,
+  readBlob,
+  uploadUrl,
+  viewUrl,
+} from "./azure";
 import { newId, sha256Hex } from "./crypto";
 import { db } from "./db/client";
 import {
@@ -33,7 +41,7 @@ import { UnauthorizedError } from "./auth";
 import { renderLab } from "./engine/client";
 import { badRequest, conflict, forbidden, notFound, AppError } from "./errors";
 import { limit } from "./guards";
-import { allowance, hostedAvailable } from "./quota";
+import { allowance, type Allowance } from "./quota";
 import { labPrefix, userPrefix } from "./purge";
 import { fieldsById, templateView, type TemplateView } from "./templates";
 
@@ -176,11 +184,36 @@ export async function completeUpload(
     .set({ sha256, sizeBytes: bytes.byteLength })
     .where(eq(document.id, doc.id));
 
+  // Uploading again a manual whose lab never got its steps (it failed, or was never started)
+  // reopens that lab instead of adding a second copy of it to the Locker.
+  const [stuck] = await database
+    .select({ id: lab.id })
+    .from(lab)
+    .innerJoin(document, eq(document.id, lab.documentId))
+    .leftJoin(template, eq(template.id, lab.templateId))
+    .where(
+      and(
+        eq(lab.userId, userId),
+        isNull(lab.deletedAt),
+        eq(document.sha256, sha256),
+        sql`(${lab.templateId} is null or ${template.status} = 'failed')`,
+      ),
+    )
+    .orderBy(desc(lab.createdAt))
+    .limit(1);
+  const chosenName = input.name?.trim().slice(0, 120);
+  if (stuck) {
+    await deleteBlob(doc.blobPath);
+    await database.delete(document).where(eq(document.id, doc.id));
+    if (chosenName)
+      await database.update(lab).set({ name: chosenName }).where(eq(lab.id, stuck.id));
+    return { labId: stuck.id, options: startOptions(await allowance(userId), false) };
+  }
+
   const folderId = await ownedFolderOrRoot(userId, input.folderId);
   const labId = newId("lab");
   const existing = await database.query.template.findFirst({ where: eq(template.sha256, sha256) });
   const reusable = existing && existing.status !== "failed";
-  const chosenName = input.name?.trim().slice(0, 120);
   await database.insert(lab).values({
     id: labId,
     userId,
@@ -191,17 +224,17 @@ export async function completeUpload(
     templateId: reusable ? existing.id : null,
   });
 
-  const a = await allowance(userId);
+  return { labId, options: startOptions(await allowance(userId), Boolean(reusable)) };
+}
+
+function startOptions(a: Allowance, reused: boolean): StartOptions {
   return {
-    labId,
-    options: {
-      reused: Boolean(reusable),
-      hosted: { remaining: a.remaining, limit: a.limit, available: a.hostedAvailable },
-      byok: {
-        configured: a.key !== null,
-        provider: a.key?.provider ?? null,
-        hint: a.key?.hint ?? null,
-      },
+    reused,
+    hosted: { remaining: a.remaining, limit: a.limit, available: a.hostedAvailable },
+    byok: {
+      configured: a.key !== null,
+      provider: a.key?.provider ?? null,
+      hint: a.key?.hint ?? null,
     },
   };
 }
@@ -303,7 +336,10 @@ export async function startProcessing(
   await enqueueJob(templateId, { ...doc, sha256: doc.sha256 }, credentials, 1);
 }
 
-/** Retry a failed template. Resumes from the first unpublished section; never uses allowance. */
+/**
+ * Retry a failed template. Resumes from the first unpublished section. A failed run never used a
+ * free lab, so a hosted retry counts toward the allowance (once per manual; see allowance()).
+ */
 export async function retryProcessing(
   userId: string,
   labId: string,
@@ -324,8 +360,18 @@ export async function retryProcessing(
       "too_many_attempts",
     );
   }
-  if (mode === "hosted" && !(await hostedAvailable())) {
-    throw new AppError(503, "hosted_paused", "Free processing is paused. Use your own API key.");
+  if (mode === "hosted") {
+    const a = await allowance(userId);
+    if (!a.hostedAvailable) {
+      throw new AppError(503, "hosted_paused", "Free processing is paused. Use your own API key.");
+    }
+    if (a.remaining <= 0) {
+      throw new AppError(
+        402,
+        "allowance_used",
+        `You've used your ${a.limit} free labs this month. Add your own API key to keep going.`,
+      );
+    }
   }
   const doc = await database.query.document.findFirst({ where: eq(document.id, row.documentId) });
   if (!doc?.sha256) throw conflict("The upload isn't complete yet.");
@@ -343,7 +389,7 @@ export async function retryProcessing(
     userId,
     mode,
     provider,
-    countsTowardAllowance: false,
+    countsTowardAllowance: mode === "hosted",
     attempt,
   });
   await enqueueJob(t.id, { ...doc, sha256: doc.sha256 }, credentials, attempt);

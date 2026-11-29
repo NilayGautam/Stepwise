@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, gte, sql } from "drizzle-orm";
+import { and, eq, gte, ne, sql } from "drizzle-orm";
 
 import { db } from "./db/client";
 import { apiKey, processingRun } from "./db/schema";
@@ -19,17 +19,22 @@ export type Allowance = {
   key: { provider: string; hint: string } | null;
 };
 
-/** Free hosted labs used this calendar month (UTC). Retries and reused templates never count. */
+/**
+ * Free hosted labs used this calendar month (UTC): manuals prepared, or being prepared, on the
+ * hosted allowance. A run that failed doesn't use a free lab, so a manual that failed and was
+ * retried counts once, when a run of it is under way or done. Reused templates never count.
+ */
 export async function allowance(userId: string): Promise<Allowance> {
   const database = db();
   const start = monthStart();
   const [row] = await database
-    .select({ used: sql<number>`count(*)::int` })
+    .select({ used: sql<number>`count(distinct ${processingRun.templateId})::int` })
     .from(processingRun)
     .where(
       and(
         eq(processingRun.userId, userId),
         eq(processingRun.countsTowardAllowance, true),
+        ne(processingRun.status, "failed"),
         gte(processingRun.startedAt, start),
       ),
     );

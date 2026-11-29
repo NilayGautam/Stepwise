@@ -60,6 +60,10 @@ from stepwise_engine.storage import BlobNotFoundError, BlobStore
 
 log = logging.getLogger(__name__)
 
+HOSTED_UNAVAILABLE = (
+    "Stepwise's free processing isn't working right now. Try again in a little while."
+)
+
 
 class DocumentError(Exception):
     """The document itself cannot be processed; retrying will not help."""
@@ -110,6 +114,17 @@ def run_ingest_job(job: IngestJob, deps: Deps) -> None:
         fail(FailureCause.PROVIDER_KEY, "key_decryption", str(exc), retryable=True)
         return
     except ProviderKeyError as exc:
+        if job.credentials.mode == "hosted":
+            # Stepwise's own key failed (expired, revoked, out of credit): an operator problem,
+            # never the student's, and retryable once the hosted key is replaced.
+            log.error("hosted API key failed for %s: %s", job.template_id, exc)
+            fail(
+                FailureCause.PROVIDER,
+                "hosted_unavailable",
+                HOSTED_UNAVAILABLE,
+                retryable=True,
+            )
+            return
         # Retryable once the student fixes their key.
         fail(FailureCause.PROVIDER_KEY, exc.code, str(exc), retryable=True)
         return

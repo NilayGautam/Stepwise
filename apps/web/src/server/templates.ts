@@ -3,10 +3,10 @@ import "server-only";
 import { timedSteps, type TimedStep } from "@/lib/lab-time";
 
 import type { Section, TemplateField } from "@stepwise/schema";
-import { asc, eq, inArray } from "drizzle-orm";
+import { asc, desc, eq, inArray } from "drizzle-orm";
 
 import { db } from "./db/client";
-import { template, templateSection, type TemplateFailure } from "./db/schema";
+import { processingRun, template, templateSection, type TemplateFailure } from "./db/schema";
 
 export type TemplateView = {
   id: string;
@@ -17,6 +17,8 @@ export type TemplateView = {
   totalSections: number | null;
   sections: Section[];
   failure: TemplateFailure | null;
+  /** How the last run was paid for, so a retry uses the same: the free allowance or a key. */
+  lastRunMode: "hosted" | "byok" | null;
 };
 
 /** A template as students see it: published sections so far, in order. */
@@ -40,6 +42,15 @@ export async function templateView(templateId: string): Promise<TemplateView | n
       sections.push(r.section);
     }
   }
+  const [lastRun] =
+    row.status === "failed"
+      ? await database
+          .select({ mode: processingRun.mode })
+          .from(processingRun)
+          .where(eq(processingRun.templateId, templateId))
+          .orderBy(desc(processingRun.startedAt))
+          .limit(1)
+      : [];
   return {
     id: row.id,
     status: row.status,
@@ -49,6 +60,7 @@ export async function templateView(templateId: string): Promise<TemplateView | n
     totalSections: row.totalSections,
     sections,
     failure: row.failure,
+    lastRunMode: lastRun?.mode ?? null,
   };
 }
 

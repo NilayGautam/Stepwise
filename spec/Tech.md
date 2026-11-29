@@ -69,7 +69,8 @@ The contract between them is a typed, versioned schema, so the split costs littl
 - `finished`: the student clicked Finish, the render passed verification, and a download is available.
   The student can **re-open** a finished lab, edit answers, and Finish again.
   Every Finish creates a new immutable Render; earlier versions remain downloadable.
-- `failed`: processing failed; the student sees why and can retry (retries do not consume quota).
+- `failed`: processing failed; the student sees why and can retry in the same mode (a failed run never uses a free lab; a manual counts once, while a run of it is under way or done).
+  Uploading the same manual again reopens its failed or unstarted lab instead of adding a copy.
 
 ### Room codes
 
@@ -349,7 +350,8 @@ Rules that keep this safe:
   Finish is disabled while the Lab is `processing`, so a render always covers every Field.
 - **Failures resume, not restart.**
   If processing fails mid-way, published sections and the student's values stay.
-  A retry continues from the first unpublished section with the published ones as fixed context, and never consumes quota.
+  A retry continues from the first unpublished section with the published ones as fixed context.
+  Quota counts each manual once, when one of its hosted runs is under way or done, so a failure followed by a retry uses at most one free lab.
 - **Ordering optimizations respect what the student has seen.**
   Any later step reordering (for example surfacing parallel work, Phase 4) only moves steps the student has not started, and tells them when it does.
 - **Transport.**
@@ -437,6 +439,7 @@ Cost impact: per-section passes reuse the cached manual, so the extra cost over 
   - Keys are encrypted at rest with envelope encryption (data key per user, wrapped by a Key Vault key), validated with a minimal test call on save, never logged or returned to the browser, and decrypted only inside the engine at call time.
   - Students can replace or delete their key at any time.
   - Provider errors (invalid key, no credit, rate limit) are shown in plain language with how to fix them; a failure caused by the student's key never consumes hosted allowance.
+  - When Stepwise's own hosted key fails (expired, revoked, out of credit), the engine reports a retryable provider failure (`hosted_unavailable`), never a student key problem, and logs it as an error for the operator; the key is replaced with `infra/scripts/set-hosted-key.sh`.
 - Structured outputs validated against the Lab Schema.
   No free-text parsing of model responses.
 - Streaming for long manuals so requests do not time out.

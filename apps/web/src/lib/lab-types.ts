@@ -13,6 +13,8 @@ export type TemplateView = {
   totalSections: number | null;
   sections: Section[];
   failure: { cause: string; code: string; message: string; retryable: boolean } | null;
+  /** How the last run was paid for (set when it failed), so a retry uses the same. */
+  lastRunMode: "hosted" | "byok" | null;
 };
 
 export type StoredValue = { value: FieldValue | null; calculated: boolean; confirmed: boolean };
