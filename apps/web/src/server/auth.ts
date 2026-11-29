@@ -101,7 +101,10 @@ export function auth(): Auth {
 
 /** The signed-in user for this request, or null. Cached per request. */
 export const currentSession = cache(async () => {
-  return auth().api.getSession({ headers: await headers() });
+  // Read the request first: that marks the page as rendered per request, so a build never
+  // pre-renders it and never needs a database.
+  const requestHeaders = await headers();
+  return auth().api.getSession({ headers: requestHeaders });
 });
 
 /** The signed-in, verified user; redirects to sign-in otherwise. */
