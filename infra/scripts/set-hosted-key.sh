@@ -50,9 +50,9 @@ revision="$(az containerapp revision list -g "$group" -n "$app" --query '[?prope
 az containerapp revision restart -g "$group" -n "$app" --revision "$revision" -o none
 # The worker job caches Key Vault secrets for up to 30 minutes; setting the same reference
 # again makes its next run read the new key.
-ref="$(az containerapp job show -g "$group" -n "$job" \
-  --query "properties.configuration.secrets[?name=='anthropic-api-key'] | [0].[keyVaultUrl, identity]" -o tsv)"
-read -r url identity <<<"$ref"
+secret="properties.configuration.secrets[?name=='anthropic-api-key'] | [0]"
+url="$(az containerapp job show -g "$group" -n "$job" --query "$secret.keyVaultUrl" -o tsv)"
+identity="$(az containerapp job show -g "$group" -n "$job" --query "$secret.identity" -o tsv)"
 az containerapp job secret set -g "$group" -n "$job" \
   --secrets "anthropic-api-key=keyvaultref:$url,identityref:$identity" -o none
 echo "Hosted key replaced and the engine restarted."
