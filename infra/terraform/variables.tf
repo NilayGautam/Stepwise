@@ -67,9 +67,12 @@ variable "db_allowed_ipv4_ranges" {
 }
 
 variable "github_repository" {
-  type        = string
-  default     = "NilayGautam/Stepwise"
-  description = "owner/name of the GitHub repository whose Deploy workflow may sign in to Azure."
+  type    = string
+  default = "NilayGautam@210865144/Stepwise@1474901700"
+  # GitHub names the repository in its sign-in tokens with the owner's and repository's IDs
+  # pinned (see `gh api repos/OWNER/REPO/actions/oidc/customization/sub`), so a repository
+  # created later under a reused name can't sign in.
+  description = "The repository as GitHub's OIDC subject names it: owner@id/name@id."
 }
 
 variable "db_location" {
