@@ -1,7 +1,7 @@
 import { config } from "dotenv";
 import { expect, test } from "@playwright/test";
 
-import { signUpAndVerify, uniqueManual } from "./helpers";
+import { screenshot, signUpAndVerify, uniqueManual } from "./helpers";
 
 config({ path: ".env.local", quiet: true });
 
@@ -34,7 +34,7 @@ test("a due date shows on the lab and sends one reminder the day before", async 
   await page.getByLabel("Time", { exact: true }).fill(`${pad(due.getHours())}:00`);
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText(`Due ${day}, ${time}`)).toBeVisible();
-  await page.screenshot({
+  await screenshot(page, {
     path: `test-results/shots/${project}-due-card.png`,
     animations: "disabled",
   });

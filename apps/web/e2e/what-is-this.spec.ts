@@ -2,7 +2,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { shots, signUpAndVerify } from "./helpers";
+import { screenshot, shots, signUpAndVerify } from "./helpers";
 
 /**
  * "What is this?" (spec/Tech.md): the manual has two outlined frames that ingest can't tell
@@ -24,7 +24,7 @@ async function openOverview(page: Page) {
 
 test("a student says what unsure spaces are, and the lab follows", async ({ page }, info) => {
   const shot = (name: string) =>
-    page.screenshot({
+    screenshot(page, {
       path: `${process.env.E2E_SHOTS ?? shots}/${info.project.name}-spots-${name}.png`,
       fullPage: true,
     });

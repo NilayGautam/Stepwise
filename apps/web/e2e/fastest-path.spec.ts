@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { fillStep, shots, signUpAndVerify, uniqueManual } from "./helpers";
+import { fillStep, screenshot, shots, signUpAndVerify, uniqueManual } from "./helpers";
 
 test("a wait step runs a timer you can work alongside", async ({ page }, testInfo) => {
   const project = testInfo.project.name;
@@ -32,7 +32,7 @@ test("a wait step runs a timer you can work alongside", async ({ page }, testInf
   await page.clock.fastForward(61_000);
   await expect(page.getByRole("timer")).toHaveText(/3:5\d/);
   await expect(page.getByRole("heading", { name: "While you wait" })).toBeVisible();
-  await page.screenshot({ path: `${shots}/${project}-wait-01-timer.png`, animations: "disabled" });
+  await screenshot(page, { path: `${shots}/${project}-wait-01-timer.png`, animations: "disabled" });
 
   // Work on something else during the wait; the timer stays visible.
   await page
@@ -43,7 +43,7 @@ test("a wait step runs a timer you can work alongside", async ({ page }, testInf
   await expect(bar).toBeVisible();
   await page.clock.fastForward(4 * 60_000);
   await expect(bar).toContainText("Time's up");
-  await page.screenshot({ path: `${shots}/${project}-wait-02-bar.png`, animations: "disabled" });
+  await screenshot(page, { path: `${shots}/${project}-wait-02-bar.png`, animations: "disabled" });
 
   // Back to the timer, which reports it's done and survives a reload.
   await bar.click();
@@ -90,7 +90,7 @@ test("answers typed offline are kept and sent when the connection returns", asyn
   await context.setOffline(true);
   await page.getByLabel("Name").fill("Ines Duarte");
   await expect(page.getByText(/^Offline/)).toBeVisible();
-  await page.screenshot({ path: `${shots}/${project}-offline-01.png`, animations: "disabled" });
+  await screenshot(page, { path: `${shots}/${project}-offline-01.png`, animations: "disabled" });
 
   // The tab is closed before the connection comes back.
   await page.close();
@@ -145,7 +145,7 @@ test("a Word table takes extra trials and flags a slipped decimal point", async 
   await firstColumn(1).fill("23.52");
   await firstColumn(3).fill("23.48");
   await expect(page.getByText(/bigger than your other trials/)).toBeHidden();
-  await page.screenshot({
+  await screenshot(page, {
     path: `${shots}/${project}-table-extra-row.png`,
     animations: "disabled",
   });
