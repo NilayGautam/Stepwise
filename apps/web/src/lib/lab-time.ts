@@ -2,8 +2,6 @@
 export type TimedStep = {
   id: string;
   kind: string;
-  minutes: number | null;
-  duringWait: string | null;
   /** The answers the step collects, so a lab can drop steps whose spaces the student hid. */
   fieldIds: string[];
 };
@@ -24,8 +22,6 @@ export function timedSteps(
     steps: {
       id: string;
       kind: string;
-      duration_minutes?: number | null;
-      during_wait?: string | null;
       field_ids?: string[];
     }[];
   }[],
@@ -34,8 +30,6 @@ export function timedSteps(
     sec.steps.map((s) => ({
       id: s.id,
       kind: s.kind,
-      minutes: s.duration_minutes ?? null,
-      duringWait: s.during_wait ?? null,
       fieldIds: s.field_ids ?? [],
     })),
   );

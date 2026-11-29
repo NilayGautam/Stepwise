@@ -6,8 +6,6 @@ describe("withoutHidden", () => {
   const input = (id: string, kind: string, fieldIds: string[]): TimedStep => ({
     id,
     kind,
-    minutes: 2,
-    duringWait: null,
     fieldIds,
   });
   const steps = [

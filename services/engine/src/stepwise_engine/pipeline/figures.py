@@ -187,7 +187,11 @@ def with_figures(
         doc = pymupdf.open(stream=data, filetype="pdf") if ingest.format == "pdf" else None
         try:
             for f in used.values():
-                fig = _render(f, doc, store, f"{prefix}figures/{f.id}")
+                try:
+                    fig = _render(f, doc, store, f"{prefix}figures/{f.id}")
+                except Exception:
+                    log.warning("could not render figure %s", f.id, exc_info=True)
+                    continue
                 if fig is not None:
                     rendered.append(fig)
         finally:
@@ -357,7 +361,6 @@ def _caption_text(text: str) -> str:
 
 _BLIP = "{http://schemas.openxmlformats.org/drawingml/2006/main}blip"
 _EMBED = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}embed"
-_EXTENT = "{http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing}extent"
 _P = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}p"
 
 
@@ -376,11 +379,10 @@ def _docx_figures(ingest: IngestResult, data: bytes) -> list[FoundFigure]:
             part = document.part.related_parts.get(rid) if rid else None
             if part is None or part.content_type not in IMAGE_TYPES:
                 continue
-            extent = next(p.iter(_EXTENT), None)
-            cx = int(extent.get("cx", "0")) / EMU_PER_PT if extent is not None else 0
-            cy = int(extent.get("cy", "0")) / EMU_PER_PT if extent is not None else 0
+            container = ooxml.shape_container(blip)
+            size = ooxml.extent_emu(container) if container is not None else None
+            smallest = min(size) / EMU_PER_PT if size else 0
             caption = _docx_caption(paragraphs, i)
-            smallest = min(cx, cy)
             if smallest and smallest < MIN_SIDE_PT:
                 continue
             if caption is None and smallest and smallest < MIN_UNCAPTIONED_PT:
@@ -400,10 +402,10 @@ def _docx_figures(ingest: IngestResult, data: bytes) -> list[FoundFigure]:
     return out
 
 
-def _docx_caption(paragraphs: list[object], i: int) -> str | None:
+def _docx_caption(paragraphs: list[ooxml.El], i: int) -> str | None:
     for j in (i + 1, i - 1):
         if 0 <= j < len(paragraphs):
-            text = "".join(t for t in paragraphs[j].itertext())  # type: ignore[attr-defined]
+            text = ooxml.paragraph_text(paragraphs[j])
             if CAPTION.match(text):
                 return _caption_text(text)
     return None
