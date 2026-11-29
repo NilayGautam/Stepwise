@@ -85,17 +85,20 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+          # The Worker's plain settings, written into wrangler.production.json (never passed as
+          # command-line flags, see scripts/production-config.mjs). Secrets are set separately.
+          APP_URL: https://stepwise.nilaygautam.com
+          ENGINE_URL: ${{ vars.ENGINE_URL }}
+          AZURE_STORAGE_ACCOUNT: ${{ vars.AZURE_STORAGE_ACCOUNT }}
+          AZURE_BLOB_ENDPOINT: ${{ vars.AZURE_BLOB_ENDPOINT }}
+          AZURE_QUEUE_ENDPOINT: ${{ vars.AZURE_QUEUE_ENDPOINT }}
+          KEK_ID: ${{ vars.KEK_ID }}
+          TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+          EMAIL_MODE: resend
+          EMAIL_FROM: ${{ vars.EMAIL_FROM }}
+          FREE_LABS_PER_MONTH: "3"
+          HOSTED_MONTHLY_BUDGET_USD: "50"
         run: |
           pnpm exec opennextjs-cloudflare build
-          pnpm exec wrangler deploy \
-            --var APP_URL:https://stepwise.nilaygautam.com \
-            --var ENGINE_URL:${{ vars.ENGINE_URL }} \
-            --var AZURE_STORAGE_ACCOUNT:${{ vars.AZURE_STORAGE_ACCOUNT }} \
-            --var AZURE_BLOB_ENDPOINT:${{ vars.AZURE_BLOB_ENDPOINT }} \
-            --var AZURE_QUEUE_ENDPOINT:${{ vars.AZURE_QUEUE_ENDPOINT }} \
-            --var KEK_ID:${{ vars.KEK_ID }} \
-            --var TURNSTILE_SITE_KEY:${{ vars.TURNSTILE_SITE_KEY }} \
-            --var EMAIL_MODE:resend \
-            --var EMAIL_FROM:"${{ vars.EMAIL_FROM }}" \
-            --var FREE_LABS_PER_MONTH:3 \
-            --var HOSTED_MONTHLY_BUDGET_USD:50
+          node scripts/production-config.mjs
+          pnpm exec opennextjs-cloudflare deploy --config wrangler.production.json

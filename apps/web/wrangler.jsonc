@@ -28,7 +28,7 @@
   "triggers": {
     "crons": ["17 4 * * *", "*/30 * * * *"],
   },
-  // The database is in Azure France Central (the regions an Azure for Students subscription may
+  // The database is in Azure Sweden Central (the regions an Azure for Students subscription may
   // use are all in Europe). Smart Placement runs the Worker near it, so a page's several queries
   // don't each cross the Atlantic; static assets are still served from the nearest edge.
   "placement": { "mode": "smart" },

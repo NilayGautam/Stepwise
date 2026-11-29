@@ -62,4 +62,13 @@ export default tseslint.config(
       globals: { self: "readonly", caches: "readonly", fetch: "readonly", URL: "readonly" },
     },
   },
+  {
+    // Node scripts run by the Deploy workflow.
+    files: ["scripts/**/*.mjs"],
+    ...tseslint.configs.disableTypeChecked,
+    languageOptions: {
+      parserOptions: { projectService: false },
+      globals: { process: "readonly", console: "readonly" },
+    },
+  },
 );

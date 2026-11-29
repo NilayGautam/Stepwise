@@ -8,6 +8,8 @@ node_modules/
 .turbo/
 dist/
 .wrangler/
+# Written by the Deploy workflow (apps/web/scripts/production-config.mjs).
+wrangler.production.json
 *.tsbuildinfo
 next-env.d.ts
 
