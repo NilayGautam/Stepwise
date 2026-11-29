@@ -589,6 +589,10 @@ export interface Step {
   id: string;
   kind: StepKind;
   /**
+   * Equipment and materials the manual says this step needs, as short names.
+   */
+  materials: string[];
+  /**
    * Safety note from the manual, verbatim.
    */
   safety: string | null;

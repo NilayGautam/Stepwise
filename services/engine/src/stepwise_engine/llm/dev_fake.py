@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 import textwrap
+import time
 from collections import defaultdict
 from dataclasses import dataclass
 
@@ -133,6 +134,7 @@ def _key(text: str, fallback: str) -> str:
 # A manual containing this phrase makes the fake model act out a rejected API key, so end-to-end
 # tests can cover what students see when the key fails (e2e/key-failure.spec.ts).
 REJECT_KEY_MARKER = "STEPWISE DEV REJECT THE KEY"
+MATERIALS_LINE = re.compile(r"(?:Materials|Equipment|Apparatus)\s*:\s*(.+)", re.IGNORECASE)
 
 
 class DevFakeGateway:
@@ -145,6 +147,8 @@ class DevFakeGateway:
 
     def generate[T: BaseModel](self, request: ModelRequest[T]) -> ModelResult[T]:
         if REJECT_KEY_MARKER in request.document.view:
+            # As long as a real rejected call takes, so the page sees the run under way first.
+            time.sleep(0.8)
             raise ProviderKeyError("The API key was rejected. Check that it is correct.")
         blocks, cands = _parse_view(request.document.view)
         if request.output_type is LlmOutline:
@@ -241,6 +245,7 @@ class DevFakeGateway:
                     title=textwrap.shorten(title, 80, placeholder="..."),
                     detail="",
                     safety=safety,
+                    materials=[],
                     fields=field_keys,
                     source=source,
                     duration_minutes=minutes,
@@ -369,6 +374,14 @@ class DevFakeGateway:
                 safety=caution[:400],
                 during_wait="wait" if wait else "",
             )
+        # A "Materials: a, b, c" line goes on the section's first step.
+        listed = next(
+            (m for i in ids[lo : hi + 1] if (m := MATERIALS_LINE.search(text_of.get(i, "")))),
+            None,
+        )
+        if listed and steps:
+            items = [x.strip() for x in re.split(r"[,;]", listed.group(1)) if x.strip()]
+            steps[0] = steps[0].model_copy(update={"materials": items})
         return LlmSection(
             fields=fields, choices=choices, tables=tables, steps=steps, unused_candidates=[]
         )

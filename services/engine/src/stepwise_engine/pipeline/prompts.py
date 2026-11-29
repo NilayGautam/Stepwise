@@ -7,7 +7,7 @@ and only ship changes that do not regress it. ``PROMPT_VERSION`` is recorded wit
 
 from __future__ import annotations
 
-PROMPT_VERSION = "2026-11-28.3"
+PROMPT_VERSION = "2026-11-29.1"
 
 SYSTEM = """\
 You are the understanding engine inside Stepwise, an app that turns a long lab manual into the \
@@ -123,6 +123,11 @@ actually gets the value: a measurement step that says to record readings in a da
 carries that table field (one table field may appear in several steps), rather than leaving \
 the recording for a separate step after the procedure.
 - title: at most 12 words, imperative. detail: at most two short sentences, only if needed.
+- materials: the equipment and materials the student must have at hand for this step, as \
+short names with any size or amount the manual gives ("250 mL Erlenmeyer flask", "0.5 g KHP"). \
+Only items the manual names, in the order it names them; put a materials or equipment list on \
+the step where they are first gathered or used. [] when the step needs nothing new. Never \
+invent items.
 - duration_minutes: your realistic estimate, or 0 if unknown. A wait step's duration is the \
 waiting time the manual gives.
 - during_wait: when the manual has passive waiting (incubate, let it cool, wait 10 minutes), \

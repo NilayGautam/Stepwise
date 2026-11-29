@@ -83,6 +83,10 @@ def build_titration_docx(path: Path) -> dict[str, object]:
     cast("Any", p)._p.append(parse_xml(_checkbox_sdt()))
 
     d.add_heading("Procedure", level=2)
+    d.add_paragraph(
+        "Materials: 50 mL burette, 250 mL Erlenmeyer flask, 150 mL beaker, KHP, "
+        "phenolphthalein indicator, distilled water"
+    )
     d.add_paragraph("Obtain about 100 mL of the unknown NaOH solution in a clean, dry beaker.")
     d.add_paragraph(
         "Rinse the burette twice with 5 mL portions of the NaOH solution, then fill it. "

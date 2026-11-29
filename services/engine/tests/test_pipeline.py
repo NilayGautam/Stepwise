@@ -20,7 +20,7 @@ from stepwise_engine.llm.gateway import (
     ProviderError,
     ProviderKeyError,
 )
-from stepwise_engine.pipeline.build import Published, build_section, during_wait
+from stepwise_engine.pipeline.build import Published, build_section, clean_materials, during_wait
 from stepwise_engine.pipeline.llm_models import LlmField, LlmSection, LlmStep, LlmUnused
 from stepwise_engine.pipeline.process import Deps, run_ingest_job
 from stepwise_engine.schema import (
@@ -206,13 +206,14 @@ def _field(**overrides: object) -> LlmField:
     return LlmField.model_validate(base)
 
 
-def _step(fields: list[str]) -> LlmStep:
+def _step(fields: list[str], materials: list[str] | None = None) -> LlmStep:
     return LlmStep(
         key="st",
         kind="input",
         title="Do it",
         detail="",
         safety="",
+        materials=materials or [],
         fields=fields,
         source=["p8"],
         duration_minutes=0,
@@ -374,3 +375,26 @@ def test_during_wait_only_points_back_at_an_earlier_timed_wait() -> None:
     got = [during_wait(x, i, steps, ids) for i, x in enumerate(steps)]
     # Valid: an earlier wait with a duration. Dropped: an untimed wait, a wait that comes later.
     assert got == [None, "sec_cool", None, None, None, None]
+
+
+def test_materials_are_trimmed_and_listed_once() -> None:
+    assert clean_materials(["  250 mL  Erlenmeyer flask.", "", "KHP", "khp", "Burette;"]) == [
+        "250 mL Erlenmeyer flask",
+        "KHP",
+        "Burette",
+    ]
+
+
+def test_the_dev_model_puts_a_materials_line_on_the_first_step(
+    tmp_path: Path, manuals: Path
+) -> None:
+    store, sink = LocalBlobStore(tmp_path), MemorySink()
+    run_ingest_job(
+        _job(store, manuals, "chem-titration.docx"), _deps(store, sink, DevFakeGateway())
+    )
+    steps = [
+        st for e in sink.events if isinstance(e, SectionPublishedEvent) for st in e.section.steps
+    ]
+    with_materials = [st for st in steps if st.materials]
+    assert len(with_materials) == 1
+    assert "250 mL Erlenmeyer flask" in with_materials[0].materials

@@ -103,6 +103,9 @@ class LlmStep(_M):
     title: str = Field(description="Short imperative instruction, at most 12 words.")
     detail: str = Field(description="At most two short sentences, or ''.")
     safety: str = Field(description="A safety note quoted from the manual, or ''.")
+    materials: list[str] = Field(
+        description="Equipment and materials this step needs, as the manual names them."
+    )
     fields: list[str] = Field(description="Field keys (this section) or ids (earlier sections).")
     source: list[str] = Field(description="Block ids this step comes from.")
     duration_minutes: float = Field(description="Realistic estimate in minutes, or 0 if unknown.")

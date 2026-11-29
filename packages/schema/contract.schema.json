@@ -1667,6 +1667,14 @@
         "kind": {
           "$ref": "#/$defs/StepKind"
         },
+        "materials": {
+          "description": "Equipment and materials the manual says this step needs, as short names.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Materials",
+          "type": "array"
+        },
         "safety": {
           "anyOf": [
             {
@@ -1705,6 +1713,7 @@
         "title",
         "detail",
         "safety",
+        "materials",
         "field_ids",
         "source",
         "duration_minutes",

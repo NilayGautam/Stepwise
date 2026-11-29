@@ -416,6 +416,10 @@ class Step(Model):
     title: str = Field(description="Short imperative instruction.")
     detail: str | None = Field(default=None, description="At most two short sentences.")
     safety: str | None = Field(default=None, description="Safety note from the manual, verbatim.")
+    materials: list[str] = Field(
+        default_factory=list,
+        description="Equipment and materials the manual says this step needs, as short names.",
+    )
     field_ids: list[str] = Field(default_factory=list)
     source: list[str] = Field(default_factory=list, description="Block ids this step comes from.")
     duration_minutes: float | None = None

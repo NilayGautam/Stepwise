@@ -314,6 +314,7 @@ def build_section(
                 title=ls.title.strip(),
                 detail=ls.detail.strip() or None,
                 safety=ls.safety.strip() or None,
+                materials=clean_materials(ls.materials),
                 field_ids=field_ids,
                 source=source,
                 duration_minutes=ls.duration_minutes
@@ -731,3 +732,15 @@ def during_wait(
     if wait is None or wait.kind != "wait" or wait.duration_minutes <= 0:
         return None
     return key_to_id[ref]
+
+
+def clean_materials(items: list[str]) -> list[str]:
+    """Trimmed, non-empty, and each item once (case-insensitive), in the manual's order."""
+    seen: set[str] = set()
+    out: list[str] = []
+    for item in items:
+        name = " ".join(item.split()).strip(" .;,")
+        if name and name.lower() not in seen:
+            seen.add(name.lower())
+            out.append(name[:80])
+    return out[:20]
